@@ -20,6 +20,18 @@ Proč ne `python3 -m http.server`: ten má frontu spojení jen 5. Při načítá
 
 Mikrofon (ladička) funguje jen na `localhost` nebo přes HTTPS.
 
+## Orientace: kde jsem a co s čím souvisí
+
+Sólování i Doprovod začínají stejně (`js/ui/key-strip.js`, teorie v `js/theory/connect.js`):
+
+- **Pás tóniny** ukazuje sedm stupňů tóniny s akordy. Akordy kolečka jsou plné, hraný je invertovaný a další má čárkovaný rámeček. Pod stupni jsou tóny stupnice: tóny hraného akordu jsou podtržené s intervalem k akordu. Tón mimo stupnici je oranžový a má vysvětlení, například G♯ v E7 v a moll (harmonická moll) nebo A♯ ve F♯7 (vedlejší dominanta na Bm).
+- **Mapa kolečka** má u každého taktu jeho číslo, stupeň a funkci (tónika, subdominanta, dominanta).
+- **TEĎ → DALŠÍ**: hraný a další akord se stupněm a funkcí, za kolik dob nebo taktů přijde změna a co spojení dělá:
+  - společné tóny zůstávají;
+  - citlivý tón stoupá na kořen;
+  - septima klesá na tercii;
+  - jak se pohne kořen (o kvartu nahoru je nejsilnější spoj, jako V → I).
+
 ## Sólování: přístupy, pruhy a wiki
 
 - **Přístup** je způsob, jak do kolečka sólovat. Příklady:
@@ -49,13 +61,13 @@ Mikrofon (ladička) funguje jen na `localhost` nebo přes HTTPS.
 
 ## Doprovod: sazby, rytmy a režimy
 
-- **Sazba** = jakými hmaty kolečko zahraješ: otevřené akordy, barré E/A, shell chords, trojzvuky nahoře, barvy 6 a 9, bas + akord, dvojhmaty a shuffle, drop 2. Vybírá se v řádku Sazba nebo klávesou **A** (Shift+A zpět).
-- **Rytmus** = co dělá pravá ruka: úhozy (↓ ↑ ×), boom-chick, valčík, polka, Travis, arpeggio p-i-m-a, Freddie Green, charleston, bossa, reggae, funk, shuffle. Nabízí se jen rytmy, které sedí do taktu kolečka. Klávesa **R** (Shift+R zpět).
+- **Jak cvičit** je postup ve třech krocích: ① Poslouchej (kytara hraje ukázku), ② Střídej se (takt ukázka, takt ty), ③ Hraj sám (kytara mlčí, bicí a basa hrají dál).
+- **Levá ruka – hmaty** (v kódu „sazba“) = jakými hmaty kolečko zahraješ: otevřené akordy, barré E/A, shell chords, trojzvuky nahoře, barvy 6 a 9, bas + akord, dvojhmaty a shuffle, drop 2. Vybírá se v řádku Levá ruka nebo klávesou **A** (Shift+A zpět).
+- **Pravá ruka – rytmus** = co dělá pravá ruka: úhozy (↓ ↑ ×), boom-chick, valčík, polka, Travis, arpeggio p-i-m-a, Freddie Green, charleston, bossa, reggae, funk, shuffle. Nabízí se jen rytmy, které sedí do taktu kolečka. Klávesa **R** (Shift+R zpět).
 - Obě volby si aplikace pamatuje pro každé kolečko. Tlačítko **groove k rytmu** nabídne bicí a basu, které k rytmu patří (nic se nepřepne samo).
 - **Mapa kolečka**: diagram hmatu pro každý akord. Aktuální je orámovaný, další se před změnou označí a odpočítá „za 2 → za 1“. U dalšího hmatu jsou zeleným kroužkem označené tóny, které zůstávají.
-- **Velký diagram a hmatník**: aktuální hmat s intervaly (klávesou **L** názvy tónů), při odpočtu i tóny dalšího hmatu (prázdný čárkovaný kroužek).
-- **Mřížka rytmu** nad tabulaturou: doby, ↓ ↑ × B A p i m a, přízvuky podtržené; během hraní je hraný krok invertovaný.
-- **Režimy**: Ukázka (kytara hraje), Hraju sám (kytara ztlumená, bicí a basa hrají), Střídání (takt ukázka, takt ty – na displeji UKÁZKA / TY).
+- **Velký diagram a hmatník**: aktuální hmat s intervaly (klávesou **L** názvy tónů). Na hmatníku jsou šedě ostatní tóny tóniny, takže je vidět, že hmat je výsek stupnice. Při odpočtu se ukážou i tóny dalšího hmatu (prázdný čárkovaný kroužek) a šipka, kam vede citlivý tón nebo septima.
+- **Mřížka rytmu** nad tabulaturou: doby, ↓ ↑ × B A p i m a (legenda značek je u názvu rytmu), přízvuky podtržené; během hraní je hraný krok invertovaný.
 - **Wiki** (W): hmaty v kolečku, u každé sazby proč funguje a cvičení, u rytmů rada a doporučený groove. U shell chords odkaz do Sólování na „Linku vodicích tónů“ – horní hlasy shellů jsou tytéž tóny 3 a 7.
 - **Doprovod kytarou v Sólování**: v hlavičce Sólování přepínač *Doprovod: klávesy / kytara*. Kytara pak hraje sazbu a rytmus vybrané pro kolečko v Doprovodu. Hlasitost kytary řídí posuvník *Akordy* v nabídce *mix* nahoře.
 

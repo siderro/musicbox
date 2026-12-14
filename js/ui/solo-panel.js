@@ -22,6 +22,8 @@ import { onTransport, isRunning, current } from '../audio/transport.js';
 import { licksFor, startOptions, realizeLick } from '../teaching/lick-plan.js';
 import { playLick } from '../programs/lick-player.js';
 import { getCtx } from '../audio/engine.js';
+import { createKeyStrip, createNowNext } from './key-strip.js';
+import { degreeLabel } from '../theory/chords.js';
 
 const MAX_BUTTONS = 5;
 const pretty = (iv) => iv.replace(/b/g, '♭').replace(/#/g, '♯');
@@ -57,7 +59,11 @@ export function createSoloPanel(root, { groove }) {
   const lickArea = h('section', { class: 'lick-dock', hidden: true },
     h('div', { class: 'lick-head' }, lickBtn, lickTitle, lickWhere, lickShifts, lickClose), lickTip, tabBox);
 
+  // orientace nahoře: tónina se stupni, pod mapou TEĎ → DALŠÍ se spojením akordů
+  const keyStrip = createKeyStrip();
+  const nowNext = createNowNext();
   const main = h('div', { class: 'solo-main' },
+    keyStrip.el,
     h('div', { class: 'approach-row' },
       h('span', { class: 'approach-label' }, T.approach), approachBar,
       h('div', { class: 'solo-tools' },
@@ -69,6 +75,7 @@ export function createSoloPanel(root, { groove }) {
         h('div', { class: 'ctl-group' }, labelBtn),
         wikiBtn)),
     mapStrip,
+    nowNext.el,
     lanesBox,
     hint,
     cycleBox,
@@ -113,6 +120,7 @@ export function createSoloPanel(root, { groove }) {
     drawApproachBar();
     buildLanes();
     drawMap();
+    drawOrient();
     drawLanes();
     drawHint();
     drawCycleLicks();
@@ -163,9 +171,9 @@ export function createSoloPanel(root, { groove }) {
         // za běhu skočí groove na takt, jinak se jen ukáže
         onclick: () => (isRunning('groove') ? groove.jumpTo(sg.bar) : store.set({ viewBar: sg.bar })),
       },
-      h('b', {}, sg.chord.symbol),
+      h('b', {}, sg.seg ? '' : h('small', { class: 'map-bar' }, sg.bar + 1), sg.chord.symbol),
       h('span', {}, src.label.split(' ')[0]),
-      h('small', {}, T.fn[sg.fn.fn]));
+      h('small', {}, degreeLabel(sg.chord.degree), ' · ', T.fn[sg.fn.fn]));
     }));
     // do 12 taktů jedna řada, jinak dvě
     const n = analysis.segments.length;
@@ -174,6 +182,12 @@ export function createSoloPanel(root, { groove }) {
 
   function markMap() {
     [...mapStrip.children].forEach((c, i) => c.classList.toggle('is-current', i === cur));
+    drawOrient();
+  }
+
+  function drawOrient() {
+    const ch = nowNext.update({ analysis, cur, beatInSeg });
+    keyStrip.update({ song, analysis, cur, nextIdx: ch?.index });
   }
 
   // ---------- pruhy ----------
@@ -537,6 +551,7 @@ export function createSoloPanel(root, { groove }) {
       const seg = Math.min(segs.length - 1, Math.floor(e.data.beat / segBeats));
       setSegment(segs[seg]);
       beatInSeg = e.data.beat - seg * segBeats;
+      drawOrient();
       const next = st().freeze ? null : switchAhead(res, cur, beatInSeg);
       const laneChanged = (next?.nextLane ?? -1) !== (ahead?.nextLane ?? -1);
       const changed = laneChanged || (next?.left ?? 0) !== (ahead?.left ?? 0);

@@ -496,3 +496,10 @@
 .wiki-pattern {
   font-size: 13px;
 }
+
+/* číslo taktu v mapě */
+.map-bar {
+  margin-right: 5px;
+  color: var(--faint);
+  font: 400 11px var(--font-mono);
+}

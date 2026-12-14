@@ -91,3 +91,19 @@ Funkce, klávesy, data a zvuk se nemění. Mění se jen vrstva `css/` a `js/ui/
 5. **Kontrola.** Šířky 1280, 1440 a mobil, testy (`npm test`), proklikat všechny záložky a klávesy na GitHub Pages.
 
 Každý krok bude zvlášť commitnutý a pushnutý, takže je vidět na https://siderro.github.io/musicbox/.
+
+## Orientace (2026-12-14, hotovo)
+
+Po generační změně byla stránka čistá, ale nebylo poznat, kde jsem, v jaké tónině a co s čím souvisí. Proto teď:
+
+- **Pás tóniny** nahoře v Sólování i Doprovodu: stupně s akordy a tóny stupnice. Tóny mimo stupnici mají vysvětlení.
+- **Mapa** ukazuje číslo taktu, stupeň a funkci.
+- **TEĎ → DALŠÍ** ukazuje spojení akordů (společné tóny, citlivý tón, septima, pohyb kořene).
+- **Doprovod jako lekce:**
+  - postup Jak cvičit (poslouchej → střídej se → hraj sám);
+  - řádky „Levá ruka – hmaty“ a „Pravá ruka – rytmus“;
+  - groove se jmenuje „Kapela“;
+  - legenda značek rytmu;
+  - na hmatníku jsou tóny tóniny v pozadí a šipky rozvodů.
+
+Zbývá: na 1440×900 je tabulatura Doprovodu pořád pod okrajem obrazovky.
