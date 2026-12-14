@@ -19,6 +19,10 @@ import { rhythmEvents, rhythmGrid, cycleBeats } from '../comp/strum.js';
 import { compChoice, voicedFor, remember, cycleIn, changeAhead, tabOf, walkFor, COMP_MODES } from '../comp/comp-plan.js';
 import { chordBoxSvg } from '../fretboard/render-chordbox.js';
 import { createFretboard } from '../fretboard/render-fretboard.js';
+import { createKeyStrip, createNowNext } from './key-strip.js';
+import { degreeLabel } from '../theory/chords.js';
+import { keyDegrees, connection } from '../theory/connect.js';
+import { notesOnNeck } from '../fretboard/neck.js';
 import { renderTab } from '../fretboard/render-tab.js';
 import { onTransport, isRunning } from '../audio/transport.js';
 import { setGuitarLevel } from '../audio/guitar.js';
@@ -38,17 +42,18 @@ export function createCompPanel(root, { groove }) {
   const sazbaBar = h('div', { class: 'cc-keys', role: 'radiogroup', 'aria-label': T.sazba });
   const rhythmBar = h('div', { class: 'cc-keys', role: 'radiogroup', 'aria-label': T.rhythm });
   const grooveBtn = h('button', { type: 'button', class: 'cc-groove', onclick: () => applyGroove() });
-  const modeKeys = COMP_MODES.map((m) => h('button', {
+  // pořadí jako postup: poslouchej → střídej se → hraj sám
+  const modeKeys = ['demo', 'alt', 'self'].filter((m) => COMP_MODES.includes(m)).map((m) => h('button', {
     type: 'button', class: 'cc-mode', title: T.compModeTips[m], 'aria-pressed': 'false', dataset: { mode: m },
     onclick: () => store.set({ compMode: m }),
   }, T.compModes[m]));
   // kdo teď hraje: ukázka / ty (při střídání se mění po taktech)
   const modeState = h('span', { class: 'cc-state' });
-  const tools = h('div', { class: 'solo-tools' },
-    h('div', { class: 'cc-modes', role: 'group', 'aria-label': T.compModeLabel }, h('span', { class: 'ctl-label' }, T.compModeLabel), modeKeys, modeState),
-    h('div', { class: 'ctl-group' }, labelBtn), wikiBtn);
+  const tools = h('div', { class: 'solo-tools' }, h('div', { class: 'ctl-group' }, labelBtn), wikiBtn);
   const deck = h('section', { class: 'cc-console' },
-    h('div', { class: 'cc-row' }, h('span', { class: 'cc-legend' }, T.sazba, ' ', h('kbd', {}, 'A')), sazbaBar, tools),
+    h('div', { class: 'cc-row cc-practice', role: 'group', 'aria-label': T.compModeLabel },
+      h('span', { class: 'cc-legend' }, T.compModeLabel), h('div', { class: 'cc-modes' }, modeKeys, modeState), tools),
+    h('div', { class: 'cc-row' }, h('span', { class: 'cc-legend' }, T.sazba, ' ', h('kbd', {}, 'A')), sazbaBar),
     h('div', { class: 'cc-row' }, h('span', { class: 'cc-legend' }, T.rhythm, ' ', h('kbd', {}, 'R')), rhythmBar, grooveBtn));
 
   const mapStrip = h('div', { class: 'cmap' });
@@ -63,20 +68,26 @@ export function createCompPanel(root, { groove }) {
     h('span', { class: 'legend-item is-chord' }, h('i'), T.keepLegend),
     h('span', { class: 'legend-item is-ghost' }, h('i'), T.nextLegend));
   const stage = h('section', { class: 'cbig' },
-    h('div', { class: 'cbig-card' }, h('header', {}, bigName, bigBadge), bigBox, bigMeta),
-    h('div', { class: 'cbig-right' }, fbBox, legend));
+    h('div', { class: 'cbig-card' }, h('header', {}, bigName, bigBadge), h('small', { class: 'cbig-cap' }, T.shapeCap), bigBox, bigMeta),
+    h('div', { class: 'cbig-right' }, h('small', { class: 'cbig-cap' }, T.neckCap), fbBox, legend));
 
   const rhythmName = h('b', { class: 'crh-name' });
   const rhythmTip = h('span', { class: 'crh-tip' });
+  const rhythmKeys = h('span', { class: 'crh-keys' });
   const gridEl = h('div', { class: 'crh-grid' });
   const tabEl = h('div', { class: 'crh-tab' });
   const tabScroll = h('div', { class: 'tab-scroll crh-scroll' }, gridEl, tabEl);
-  const rhythmDock = h('section', { class: 'crh' }, h('header', { class: 'crh-head' }, rhythmName, rhythmTip), tabScroll);
+  const rhythmDock = h('section', { class: 'crh' }, h('header', { class: 'crh-head' }, rhythmName, rhythmTip, rhythmKeys), tabScroll);
 
+  // pořadí jako v hodině: kde jsem (tónina, kolečko, teď → další), co hraju (hmat), pak volby a pravá ruka
+  const keyStrip = createKeyStrip();
+  const nowNext = createNowNext();
   const main = h('div', { class: 'solo-main comp-main' },
-    deck,
+    keyStrip.el,
     mapStrip,
+    nowNext.el,
     stage,
+    deck,
     rhythmDock);
   const wikiBox = h('aside', { class: 'wiki comp-wiki', 'aria-label': T.compWikiTitle });
   root.append(main, wikiBox);
@@ -127,7 +138,7 @@ export function createCompPanel(root, { groove }) {
     bar.replaceChildren(
       ...shown.map((id) => h('button', {
         type: 'button', role: 'radio', class: 'cc-key', 'aria-checked': id === active ? 'true' : 'false',
-        title: names[id], onclick: () => onPick(id),
+        title: `${names[id]} – ${T.level[levels[id]]}`, onclick: () => onPick(id),
       }, names[id], h('i', { class: `lvl lvl-${levels[id]}` }))),
       ...(rest.length ? [selectBox([['', moreLabel], ...rest.map((id) => [id, names[id]])], '', (v) => v && onPick(v), { class: 'cc-more', 'aria-label': moreLabel })] : []));
   }
@@ -193,7 +204,8 @@ export function createCompPanel(root, { groove }) {
         type: 'button', class: 'cmap-cell', dataset: { i: String(i) },
         onclick: () => (isRunning('groove') ? groove.jumpTo(sg.bar) : store.set({ viewBar: sg.bar })),
       },
-      h('span', { class: 'cmap-head' }, h('b', {}, shortName(sh)), h('em', { class: 'cmap-badge' })),
+      h('span', { class: 'cmap-head' }, h('small', { class: 'cmap-bar' }, sg.seg ? '' : sg.bar + 1), h('b', {}, shortName(sh)), h('em', { class: 'cmap-badge' })),
+      h('span', { class: 'cmap-fn', title: T.fnLong[sg.fn.fn] }, degreeLabel(sg.chord.degree), ' · ', T.fn[sg.fn.fn]),
       h('span', { class: 'cmap-box', html: chordBoxSvg(sh, { mini: true }) }),
       h('small', {}, fretString(sh)));
     }));
@@ -222,7 +234,13 @@ export function createCompPanel(root, { groove }) {
   }
 
   // ---------- velký diagram a hmatník ----------
+  function drawOrient() {
+    const ch = nowNext.update({ analysis, cur, beatInSeg });
+    keyStrip.update({ song, analysis, cur, nextIdx: ch?.index });
+  }
+
   function drawShape() {
+    drawOrient();
     const sh = shapes()[cur];
     const next = ahead ? shapes()[ahead.next] : null;
     // při odpočtu: kroužek = tón, který v dalším hmatu zůstane
@@ -240,7 +258,22 @@ export function createCompPanel(root, { groove }) {
     const all = [...sh.notes, ...(next?.notes ?? [])].map((n) => n.f);
     const lo = Math.max(0, Math.min(...all) - 1);
     const hi = Math.min(17, Math.max(lo + 7, Math.max(...all) + 1));
-    fb.render(dots);
+    // ostatní tóny tóniny ztlumeně v pozadí: hmat je výsek stupnice
+    const taken = new Set(dots.map((d) => `${d.s}:${d.f}`));
+    const names = new Map(keyDegrees(analysis.ctx).map((d) => [d.pc, d.name]));
+    notesOnNeck(analysis.ctx.keyPcs, lo, hi).filter((n) => !taken.has(`${n.s}:${n.f}`))
+      .forEach((n) => dots.unshift({ s: n.s, f: n.f, cls: 'scale', dim: true, label: names.get(n.pc) }));
+    // při odpočtu šipky: citlivý tón → kořen, septima → tercie
+    const links = [];
+    if (next) {
+      connection(analysis.segments[cur].chord, analysis.segments[ahead.next].chord).moves.filter((m) => m.role).forEach((m) => {
+        sh.notes.filter((n) => n.name === m.from).forEach((n) => {
+          const to = next.notes.filter((x) => x.name === m.to).sort((a, b) => Math.abs(a.s - n.s) + Math.abs(a.f - n.f) - Math.abs(b.s - n.s) - Math.abs(b.f - n.f))[0];
+          if (to && Math.abs(to.s - n.s) <= 1) links.push({ from: n, to });
+        });
+      });
+    }
+    fb.render(dots, null, links);
     fb.setView([lo, hi]);
   }
 
@@ -255,6 +288,8 @@ export function createCompPanel(root, { groove }) {
     const w = PPB / r.stepsPerBeat;
     gridEl.style.setProperty('--step', `${w}px`);
     gridEl.style.paddingLeft = `${TAB_LEFT}px`;
+    const used = new Set(grid.flatMap((g) => [...g.tokens.map((t) => t.label), ...(g.tokens.some((t) => t.t === '-') ? ['–'] : [])]));
+    rhythmKeys.replaceChildren(...Object.entries(T.rhythmKeys).filter(([k]) => used.has(k)).map(([k, v]) => h('span', {}, h('b', {}, k), ` ${v}`)));
     gridEl.replaceChildren(...grid.map((g, k) => {
       const beatNo = Math.floor(k / r.stepsPerBeat) % r.meter[0] + 1;
       const sub = SUB[r.stepsPerBeat]?.[k % r.stepsPerBeat] ?? '';
@@ -396,6 +431,7 @@ export function createCompPanel(root, { groove }) {
       const seg = Math.min(segs.length - 1, Math.floor(e.data.beat / segBeats));
       setSegment(segs[seg]);
       beatInSeg = e.data.beat - seg * segBeats;
+      drawOrient();
       const next = st().freeze ? null : changeAhead(analysis, shapes(), cur, beatInSeg);
       if ((next?.next ?? -1) !== (ahead?.next ?? -1) || (next?.left ?? 0) !== (ahead?.left ?? 0)) {
         ahead = next;

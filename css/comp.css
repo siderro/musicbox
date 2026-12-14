@@ -162,7 +162,7 @@
 
 .cbig-box .cb {
   width: 100%;
-  max-width: 150px;
+  max-width: 120px;
   height: auto;
 }
 
@@ -170,7 +170,7 @@
 .cbig-fb .fb {
   width: auto;
   max-width: 100%;
-  max-height: 180px;
+  max-height: 165px;
 }
 
 .cbig-meta {
@@ -278,4 +278,55 @@
 
 .crh-step.is-now small {
   color: var(--invert-text);
+}
+
+/* mapa: číslo taktu, stupeň a funkce */
+.cmap-bar {
+  min-width: 1em;
+  color: var(--faint);
+  font: 11px var(--font-mono);
+}
+
+.cmap-fn {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ovládání jako postup lekce */
+.cc-console .cc-legend {
+  min-width: 150px;
+}
+
+.cc-practice .cc-modes {
+  gap: 18px;
+}
+
+.cc-practice .solo-tools {
+  margin-left: auto;
+}
+
+.crh-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  width: 100%;
+  font-size: var(--small);
+  color: var(--muted);
+}
+
+.crh-keys b {
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+.cbig-cap {
+  display: block;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+
+/* tóny tóniny v pozadí hmatníku: šedý název tónu */
+.cbig-fb .fb-dot.is-scale text {
+  fill: #6b6b6b;
+  font-weight: 500;
 }

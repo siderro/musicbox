@@ -1,0 +1,218 @@
+/* Orientace: pás tóniny (stupně, tóny) a řádek TEĎ → DALŠÍ. Sdílí Doprovod i Sólování. */
+
+.ks {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  margin-bottom: 8px;
+  padding: 4px 0 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ks-head {
+  display: grid;
+  align-content: start;
+}
+
+.ks-key {
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.ks-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ks-label {
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+.ks-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 2px 4px;
+}
+
+.ks-row > .ks-label {
+  align-self: center;
+  min-width: 72px;
+}
+
+/* stupně: akordy kolečka plně, ostatní šedě; hraný invertovaný, další přerušovaně */
+.ks-cell {
+  display: flex;
+  gap: 2px;
+}
+
+.ks-chord {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+}
+
+.ks-chord small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ks-chord b {
+  font-size: 15px;
+}
+
+.ks-chord em {
+  font-size: 11px;
+  font-style: normal;
+  color: var(--muted);
+}
+
+.ks-chord.is-idle {
+  border-color: var(--line);
+  color: var(--faint);
+}
+
+.ks-chord.is-idle b {
+  font-weight: 400;
+}
+
+.ks-chord.is-idle small {
+  color: var(--faint);
+}
+
+.ks-chord.is-next {
+  border: 2px dashed var(--text);
+}
+
+.ks-chord.is-current {
+  border-color: var(--invert-bg);
+  background: var(--invert-bg);
+  color: var(--invert-text);
+}
+
+.ks-chord.is-current small,
+.ks-chord.is-current em {
+  color: var(--invert-text);
+}
+
+.ks-cell.is-out {
+  margin-left: 8px;
+}
+
+/* tóny stupnice: tóny hraného akordu tučně s intervalem k akordu */
+.ks-tones {
+  align-items: baseline;
+}
+
+.ks-tone {
+  display: inline-grid;
+  justify-items: center;
+  min-width: 30px;
+  line-height: 1.1;
+  color: var(--faint);
+}
+
+.ks-tone b {
+  font-weight: 400;
+  font-size: 15px;
+}
+
+.ks-tone small {
+  font: 11px var(--font-mono);
+  min-height: 12px;
+}
+
+.ks-tone.is-chord {
+  color: var(--text);
+}
+
+.ks-tone.is-chord b {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.ks-tone.is-out b {
+  color: var(--lane-2);
+}
+
+.ks-tone.is-out {
+  margin-left: 8px;
+}
+
+.ks-why {
+  align-self: center;
+  margin-left: 8px;
+  font-size: var(--small);
+  color: var(--lane-2);
+}
+
+/* TEĎ → DALŠÍ */
+.nn {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.nn-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.nn-label {
+  color: var(--muted);
+  font-size: var(--small);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.nn-chord b {
+  font-size: 19px;
+}
+
+.nn-arrow {
+  font-size: 19px;
+  color: var(--muted);
+}
+
+.nn-kind,
+.nn-when {
+  color: var(--muted);
+}
+
+.nn-when {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.nn-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  font-size: var(--small);
+  color: var(--muted);
+}
+
+.nn-link b {
+  color: var(--text);
+  font-family: var(--font-mono);
+}
+
+.nn-link.is-strong {
+  color: var(--text);
+}
+
+.nn-link.is-strong b {
+  color: var(--lane-2);
+}
+
+.nn-root {
+  font-style: italic;
+}

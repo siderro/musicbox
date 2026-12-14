@@ -88,6 +88,9 @@ export function createBar(root, { nav, actions }) {
   const sNext = h('span', { class: 'bar-status-next' });
   const status = h('span', { class: 'bar-status', 'aria-live': 'off' }, sBar, sChord, sNext);
 
+  // na Doprovodu hraje kytara, zvuk akordů tam nic nemění
+  const soundLabel = h('label', { class: 'bar-group bar-groove bar-small' }, T.sound.toLowerCase(), ' ', soundSel);
+
   root.append(
     h('div', { class: 'bar-row bar-main' },
       h('b', { class: 'bar-logo' }, T.appName),
@@ -95,13 +98,13 @@ export function createBar(root, { nav, actions }) {
       h('div', { class: 'bar-right' },
         transport,
         tempo,
-        h('label', { class: 'bar-group bar-groove bar-small' }, T.sound.toLowerCase(), ' ', soundSel),
+        soundLabel,
         mix,
         keys)),
     h('div', { class: 'bar-row bar-song bar-groove' },
       picker(T.progression, progSel),
       picker(T.key, keySel),
-      picker(T.groove, grooveSel),
+      h('span', { title: T.grooveTip }, picker(T.groove, grooveSel)),
       status));
 
   // ---------- stav ----------
@@ -137,6 +140,7 @@ export function createBar(root, { nav, actions }) {
     const grooves = Object.entries(GROOVES).filter(([, g]) => g.meter.join('/') === prog.meter.join('/'));
     setOptions(grooveSel, grooves.map(([id, g]) => [id, g.name]), st.groove);
     soundSel.value = st.chordSound;
+    soundLabel.hidden = st.tab === 'comp';
     tempoOut.textContent = st.tempo;
     tempoRange.value = st.tempo;
     countIn.input.checked = st.countIn;
