@@ -341,7 +341,7 @@ export function createCompPanel(root, { groove }) {
 
   // Poznámky s hmaty napsanými pro jednu tóninu („V A moll: Am x02210 …“): v jiné tónině
   // se označí jako příklad a odkáže se na tabulku hmatů, která je vždy v hrané tónině.
-  const EXAMPLE_KEY = /(?:^V |\()([A-G][♯♭]?)(?: (moll|dur))?(?=[ :)])/;
+  const EXAMPLE_KEY = /(?:(?:^|[.:–] )[Vv] |\((?:v )?)([A-G][♯♭]?)(?: (moll|dur))?(?=[ :)])/;
   function exampleNote(text) {
     const m = EXAMPLE_KEY.exec(text);
     const mode = m?.[2] ? (m[2] === 'moll' ? 'minor' : 'major') : song.progression.mode === 'minor' ? 'minor' : 'major';
