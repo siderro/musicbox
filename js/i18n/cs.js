@@ -187,6 +187,7 @@ export const T = {
     tritone: 'kořen o tritón',
   },
 
+  wikiExample: (ex, here) => `Příklad v ${ex}, ty hraješ ${here}: tvoje hmaty jsou v tabulce výš.`,
   shapeCap: 'hmat – jak ho držíš',
   neckCap: 'kde leží na krku · šedé kroužky = ostatní tóny tóniny',
   levelLegend: '• začátečník · •• mírně pokročilý · ••• pokročilý',

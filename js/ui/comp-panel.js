@@ -23,6 +23,7 @@ import { createKeyStrip, createNowNext } from './key-strip.js';
 import { degreeLabel } from '../theory/chords.js';
 import { keyDegrees, connection } from '../theory/connect.js';
 import { notesOnNeck } from '../fretboard/neck.js';
+import { pcOf, parseNote, keyLabel } from '../theory/notes.js';
 import { renderTab } from '../fretboard/render-tab.js';
 import { onTransport, isRunning } from '../audio/transport.js';
 import { setGuitarLevel } from '../audio/guitar.js';
@@ -50,11 +51,11 @@ export function createCompPanel(root, { groove }) {
   // kdo teď hraje: ukázka / ty (při střídání se mění po taktech)
   const modeState = h('span', { class: 'cc-state' });
   const tools = h('div', { class: 'solo-tools' }, h('div', { class: 'ctl-group' }, labelBtn), wikiBtn);
-  const deck = h('section', { class: 'cc-console' },
-    h('div', { class: 'cc-row cc-practice', role: 'group', 'aria-label': T.compModeLabel },
-      h('span', { class: 'cc-legend' }, T.compModeLabel), h('div', { class: 'cc-modes' }, modeKeys, modeState), tools),
-    h('div', { class: 'cc-row' }, h('span', { class: 'cc-legend' }, T.sazba, ' ', h('kbd', {}, 'A')), sazbaBar),
-    h('div', { class: 'cc-row' }, h('span', { class: 'cc-legend' }, T.rhythm, ' ', h('kbd', {}, 'R')), rhythmBar, grooveBtn));
+  const practice = h('div', { class: 'cc-row cc-practice', role: 'group', 'aria-label': T.compModeLabel },
+    h('span', { class: 'cc-legend' }, T.compModeLabel), h('div', { class: 'cc-modes' }, modeKeys, modeState), tools);
+  // volba stojí nad tím, co mění: hmaty nad diagramem, rytmus nad tabulaturou
+  const handHead = (label, key, bar, extra) => h('header', { class: 'hand-head' },
+    h('div', { class: 'hand-top' }, h('h2', { class: 'hand-title' }, label, ' ', h('kbd', {}, key)), extra), bar);
 
   const mapStrip = h('div', { class: 'cmap' });
   const bigBox = h('div', { class: 'cbig-box' });
@@ -86,9 +87,10 @@ export function createCompPanel(root, { groove }) {
     keyStrip.el,
     mapStrip,
     nowNext.el,
-    stage,
-    deck,
-    rhythmDock);
+    practice,
+    h('div', { class: 'hands' },
+      h('section', { class: 'hand hand-left' }, handHead(T.sazba, 'A', sazbaBar), stage),
+      h('section', { class: 'hand hand-right' }, handHead(T.rhythm, 'R', rhythmBar, grooveBtn), rhythmDock)));
   const wikiBox = h('aside', { class: 'wiki comp-wiki', 'aria-label': T.compWikiTitle });
   root.append(main, wikiBox);
 
@@ -337,6 +339,19 @@ export function createCompPanel(root, { groove }) {
   // ---------- wiki ----------
   const para = (text) => h('p', { html: text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') });
 
+  // Poznámky s hmaty napsanými pro jednu tóninu („V A moll: Am x02210 …“): v jiné tónině
+  // se označí jako příklad a odkáže se na tabulku hmatů, která je vždy v hrané tónině.
+  const EXAMPLE_KEY = /(?:^V |\()([A-G][♯♭]?)(?: (moll|dur))?(?=[ :)])/;
+  function exampleNote(text) {
+    const m = EXAMPLE_KEY.exec(text);
+    const mode = m?.[2] ? (m[2] === 'moll' ? 'minor' : 'major') : song.progression.mode === 'minor' ? 'minor' : 'major';
+    const here = song.progression.mode === 'minor' ? 'minor' : 'major';
+    if (!m || (pcOf(parseNote(m[1])) === pcOf(song.tonic) && mode === here)) return para(text);
+    return h('div', { class: 'wiki-example' },
+      h('small', {}, T.wikiExample(keyLabel(pcOf(parseNote(m[1])), mode), keyLabel(pcOf(song.tonic), here))),
+      para(text));
+  }
+
   function drawWiki() {
     root.classList.toggle('has-wiki', st().wikiOpen);
     wikiBox.hidden = !st().wikiOpen;
@@ -362,7 +377,7 @@ export function createCompPanel(root, { groove }) {
             : h('button', { type: 'button', class: 'wiki-try', onclick: () => setSazba(id) }, `▶ ${T.tryButton}`)),
         h('h4', {}, T.why),
         para(fill(sz.why)),
-        page.notes?.[id] ? para(fill(page.notes[id])) : null,
+        page.notes?.[id] ? exampleNote(fill(page.notes[id])) : null,
         id === 'shell' ? h('button', { type: 'button', class: 'wiki-lick', onclick: () => toSoloGuide() }, `▶ ${T.compToSolo}`) : null,
         tries.length ? h('h4', {}, T.tryIt) : null,
         tries.length ? h('ul', {}, tries.map((t) => h('li', {}, fill(t)))) : null);
@@ -378,7 +393,7 @@ export function createCompPanel(root, { groove }) {
             : h('button', { type: 'button', class: 'wiki-try', onclick: () => setRhythm(id) }, `▶ ${T.tryButton}`)),
         h('p', { class: 'mono wiki-pattern' }, r.pattern),
         r.tip ? para(r.tip) : null,
-        page.rhythmNotes?.[id] ? para(fill(page.rhythmNotes[id])) : null,
+        page.rhythmNotes?.[id] ? exampleNote(fill(page.rhythmNotes[id])) : null,
         g ? h('p', { class: 'wiki-sub' }, `${T.compGroove}: ${g.name} `,
           st().groove === r.groove ? '✓' : h('button', { type: 'button', class: 'wiki-try', onclick: () => store.set({ groove: r.groove }) }, T.compUseGroove)) : null);
     });

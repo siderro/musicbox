@@ -106,4 +106,6 @@ Po generační změně byla stránka čistá, ale nebylo poznat, kde jsem, v jak
   - legenda značek rytmu;
   - na hmatníku jsou tóny tóniny v pozadí a šipky rozvodů.
 
-Zbývá: na 1440×900 je tabulatura Doprovodu pořád pod okrajem obrazovky.
+Doprovod je pod tím rozdělený na **levou ruku** (volba hmatů, diagram, hmatník) a **pravou ruku** (volba rytmu, mřížka, tabulatura). Od šířky 1150 px jsou ruce vedle sebe, takže se na 1440×900 vejde i tabulatura.
+
+Wiki Doprovodu u poznámek s hmaty napsanými pro jednu tóninu („V A moll: …“) v jiné tónině připíše, že jde o příklad, a odkáže na tabulku hmatů v hrané tónině.

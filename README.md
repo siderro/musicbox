@@ -65,6 +65,7 @@ Sólování i Doprovod začínají stejně (`js/ui/key-strip.js`, teorie v `js/t
 - **Levá ruka – hmaty** (v kódu „sazba“) = jakými hmaty kolečko zahraješ: otevřené akordy, barré E/A, shell chords, trojzvuky nahoře, barvy 6 a 9, bas + akord, dvojhmaty a shuffle, drop 2. Vybírá se v řádku Levá ruka nebo klávesou **A** (Shift+A zpět).
 - **Pravá ruka – rytmus** = co dělá pravá ruka: úhozy (↓ ↑ ×), boom-chick, valčík, polka, Travis, arpeggio p-i-m-a, Freddie Green, charleston, bossa, reggae, funk, shuffle. Nabízí se jen rytmy, které sedí do taktu kolečka. Klávesa **R** (Shift+R zpět).
 - Obě volby si aplikace pamatuje pro každé kolečko. Tlačítko **groove k rytmu** nabídne bicí a basu, které k rytmu patří (nic se nepřepne samo).
+- **Levá a pravá ruka vedle sebe**: vlevo volba hmatů s diagramem a hmatníkem, vpravo volba rytmu s mřížkou a tabulaturou (na úzké obrazovce pod sebou).
 - **Mapa kolečka**: diagram hmatu pro každý akord. Aktuální je orámovaný, další se před změnou označí a odpočítá „za 2 → za 1“. U dalšího hmatu jsou zeleným kroužkem označené tóny, které zůstávají.
 - **Velký diagram a hmatník**: aktuální hmat s intervaly (klávesou **L** názvy tónů). Na hmatníku jsou šedě ostatní tóny tóniny, takže je vidět, že hmat je výsek stupnice. Při odpočtu se ukážou i tóny dalšího hmatu (prázdný čárkovaný kroužek) a šipka, kam vede citlivý tón nebo septima.
 - **Mřížka rytmu** nad tabulaturou: doby, ↓ ↑ × B A p i m a (legenda značek je u názvu rytmu), přízvuky podtržené; během hraní je hraný krok invertovaný.

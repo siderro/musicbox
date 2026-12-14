@@ -292,9 +292,15 @@
   color: var(--muted);
 }
 
-/* ovládání jako postup lekce */
-.cc-console .cc-legend {
-  min-width: 150px;
+/* ovládání: postup lekce přes celou šířku, pod ním levá a pravá ruka vedle sebe */
+.cc-practice {
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cc-practice .cc-legend {
+  min-width: 0;
 }
 
 .cc-practice .cc-modes {
@@ -303,6 +309,54 @@
 
 .cc-practice .solo-tools {
   margin-left: auto;
+}
+
+.hands {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px 28px;
+}
+
+@media (min-width: 1150px) {
+  .hands {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+
+.hand {
+  min-width: 0;
+}
+
+.hand-head {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+
+.hand-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hand-top {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.hand-top .cc-groove {
+  margin-left: auto;
+}
+
+.hand-right .crh-tip {
+  font-size: var(--small);
+}
+
+.hand-left .cbig {
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
 }
 
 .crh-keys {
@@ -329,4 +383,20 @@
 .cbig-fb .fb-dot.is-scale text {
   fill: #6b6b6b;
   font-weight: 500;
+}
+
+/* poznámka psaná pro jinou tóninu */
+.wiki-example {
+  padding-left: 8px;
+  border-left: 2px solid var(--line);
+}
+
+.wiki-example small {
+  display: block;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.wiki-example p {
+  color: var(--muted);
 }
