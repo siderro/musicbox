@@ -11,6 +11,9 @@ import { playChord } from '../audio/keys.js';
 import { playBass } from '../audio/bass.js';
 import { click } from '../audio/clicks.js';
 import { getCtx } from '../audio/engine.js';
+import { kitReady, performHit } from '../audio/band.js';
+import { GROOVES } from '../data/grooves.js';
+import { prefetchDrummer, drummerPlan, hitsIn } from '../audio/drummer.js';
 import { getLead } from './lead-bus.js';
 import { playEvent, warmUpGuitar } from '../audio/guitar.js';
 import { analyzeSong } from '../theory/function.js';
@@ -83,6 +86,10 @@ export function createGrooveProgram() {
       sound: st.chordSound,
       humanize: st.humanize,
     };
+    // bubeník z nahrávky, když je k tomuto grooveu a souprava je připravená; jinak mřížka
+    const gid = Object.keys(GROOVES).find((k) => GROOVES[k] === g);
+    prefetchDrummer(gid);
+    s.drummer = kitReady() ? drummerPlan(gid, st.tempo, s.bars.length, beats) : null;
     guitar = null;
     if (guitarComp(st)) {
       const analysis = analyzeSong(song, beats);
@@ -208,9 +215,20 @@ export function createGrooveProgram() {
         const jitter = () => (s.humanize ? Math.random() * 0.004 : 0);
         const vel = (v) => (s.humanize ? v * (0.95 + Math.random() * 0.1) : v);
 
-        for (const [voice, lane] of s.drums) {
-          const ch = lane[i];
-          if (HITS.test(ch)) voice(time + jitter(), vel(VELOCITY[ch]));
+        if (s.drummer) {
+          // úsek nahrávky jde s kolečkem (break na konci kolečka); krátké kolečko a „drž akord“ podle počtu taktů
+          const k = s.bars.length >= 8 && !store.get().freeze ? bar : barCount;
+          const b0 = stepInBar / s.sp;
+          const beatDur = stepDur * s.sp;
+          const now = getCtx().currentTime;
+          for (const hit of hitsIn(s.drummer, k, b0, b0 + 1 / s.sp, s.beats)) {
+            performHit(hit.voice, Math.max(now + 0.002, time + (hit.beat - b0) * beatDur), hit.vel);
+          }
+        } else {
+          for (const [voice, lane] of s.drums) {
+            const ch = lane[i];
+            if (HITS.test(ch)) voice(time + jitter(), vel(VELOCITY[ch]));
+          }
         }
 
         const c = s.comp[i];

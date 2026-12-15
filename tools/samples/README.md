@@ -21,6 +21,16 @@ done; done; done
 curl -sL -o $SRC/swag/LICENSE https://raw.githubusercontent.com/sfzinstruments/karoryfer.swagbass/master/LICENSE
 ```
 
+## Hra bubeníků (Groove MIDI Dataset, CC-BY 4.0, 3 MB)
+
+```sh
+curl -L -o $SRC/gmd.zip https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip
+(cd $SRC && unzip -q gmd.zip && rm gmd.zip)
+node tools/samples/drummers.mjs $SRC/groove      # → samples/drummers/<groove>.json
+```
+
+Výběr nahrávek pro každý groove je v `PICKS` v `drummers.mjs`.
+
 ## Převod
 
 ```sh

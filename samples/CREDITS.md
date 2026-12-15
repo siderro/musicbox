@@ -5,6 +5,8 @@ Vzorky jsou zmenšené podmnožiny volných knihoven (vybrané vrstvy, zkrácen�
 | Složka | Nástroj | Autor | Licence |
 |---|---|---|---|
 | `drums-muldjord` | MuldjordKit, akustická bicí souprava (FreePats verze) | Lars Muldjord; FreePats úprava Roberto, zenvoid.org | [CC-BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `drums-muldjord` (`xstick`) | cross-stick ze sady SnareRest | stejné | stejná |
+| `drummers/*.json` | hra skutečných bubeníků (časování a síla úderů) z Groove MIDI Dataset, převod `tools/samples/drummers.mjs` | Google Magenta: Gillick, Roberts, Engel, Eck, Bamman (2019) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/), [dataset](https://magenta.tensorflow.org/datasets/groove) |
 | `bass-swag` | Swagbass, baskytara (flatwound, krkový snímač) | D. Smolken, Karoryfer Samples | CC0 1.0 |
 
 Úpravy: výběr vrstev síly úderu a střídání, zkrácení s doznívajícím fade-outem, převod do AAC; u basy změřené ladění (pole `tune`).

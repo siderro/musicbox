@@ -107,6 +107,36 @@
     ]
    }
   ],
+  "xstick": [
+   {
+    "v": 0.25,
+    "files": [
+     "xstick-1a.m4a",
+     "xstick-1b.m4a"
+    ]
+   },
+   {
+    "v": 0.5,
+    "files": [
+     "xstick-2a.m4a",
+     "xstick-2b.m4a"
+    ]
+   },
+   {
+    "v": 0.75,
+    "files": [
+     "xstick-3a.m4a",
+     "xstick-3b.m4a"
+    ]
+   },
+   {
+    "v": 1,
+    "files": [
+     "xstick-4a.m4a",
+     "xstick-4b.m4a"
+    ]
+   }
+  ],
   "hat": [
    {
     "v": 0.167,

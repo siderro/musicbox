@@ -3,7 +3,7 @@
 
 import { store } from '../state/store.js';
 import { onAudioReady } from './engine.js';
-import { prefetch, load, playHit, playNote } from './sampler.js';
+import { prefetch, load, playHit, playNote, isReady } from './sampler.js';
 
 export const BAND = { kit: 'drums-muldjord', bass: 'bass-swag' };
 
@@ -26,6 +26,16 @@ const BASS_GAIN = 2.2;
 
 export function hit(name, t, v) {
   return useSamples() && playHit(BAND.kit, name, t, { vel: kitVel(v), gain: KIT_GAIN });
+}
+
+export const kitReady = () => useSamples() && isReady(BAND.kit);
+
+// Úder z nahrávky bubeníka: síla 1–127 přímo na vrstvy soupravy. Šlapka hi-hatu nemá
+// vlastní vzorek – zahraje se tichý zavřený hi-hat.
+export function performHit(voice, t, vel) {
+  const name = voice === 'pedal' ? 'hat' : voice;
+  const v = (voice === 'pedal' ? 0.45 : 1) * vel / 127;
+  return playHit(BAND.kit, name, t, { vel: Math.max(0.05, v), gain: KIT_GAIN });
 }
 
 export function bassNote(m, t, dur, v) {

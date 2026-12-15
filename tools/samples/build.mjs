@@ -69,6 +69,8 @@ function drumsMuldjord() {
   const VOICES = {
     kick: ['KdrumL', 'KdrumL', 6, { dir: 'KdrumR', suffix: 'KdrumR' }, 1.0, 0.35],
     snare: ['Snare1', 'Snare', 8, { dir: 'Snare2', suffix: 'Snare' }, 1.2, 0.45],
+    // „SnareRest“ = palička opřená o ráfek (cross-stick), hrají ho bubeníci v jazzu a baladách
+    xstick: ['SnareRest1', 'SnareRest', 4, { dir: 'SnareRest2', suffix: 'SnareRest' }, 0.8, 0.3],
     hat: ['HihatClosed', 'HihatClosed', 6, { shift: -1 }, 0.5, 0.15],
     ohat: ['HihatOpen', 'HihatOpen', 4, { shift: -1 }, 1.4, 0.6],
     ride: ['RideR', 'RideR', 5, { shift: -1 }, 4.0, 1.8],
