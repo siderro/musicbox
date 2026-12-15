@@ -1,0 +1,348 @@
+{
+ "type": "kit",
+ "name": "MuldjordKit (FreePats)",
+ "credit": "Lars Muldjord, FreePats verze Roberto (zenvoid.org)",
+ "license": "CC-BY 4.0",
+ "url": "http://freepats.zenvoid.org/Percussion/acoustic-drum-kit.html",
+ "voices": {
+  "kick": [
+   {
+    "v": 0.167,
+    "files": [
+     "kick-1a.m4a",
+     "kick-1b.m4a"
+    ]
+   },
+   {
+    "v": 0.333,
+    "files": [
+     "kick-2a.m4a",
+     "kick-2b.m4a"
+    ]
+   },
+   {
+    "v": 0.5,
+    "files": [
+     "kick-3a.m4a",
+     "kick-3b.m4a"
+    ]
+   },
+   {
+    "v": 0.667,
+    "files": [
+     "kick-4a.m4a",
+     "kick-4b.m4a"
+    ]
+   },
+   {
+    "v": 0.833,
+    "files": [
+     "kick-5a.m4a",
+     "kick-5b.m4a"
+    ]
+   },
+   {
+    "v": 1,
+    "files": [
+     "kick-6a.m4a",
+     "kick-6b.m4a"
+    ]
+   }
+  ],
+  "snare": [
+   {
+    "v": 0.125,
+    "files": [
+     "snare-1a.m4a",
+     "snare-1b.m4a"
+    ]
+   },
+   {
+    "v": 0.25,
+    "files": [
+     "snare-2a.m4a",
+     "snare-2b.m4a"
+    ]
+   },
+   {
+    "v": 0.375,
+    "files": [
+     "snare-3a.m4a",
+     "snare-3b.m4a"
+    ]
+   },
+   {
+    "v": 0.5,
+    "files": [
+     "snare-4a.m4a",
+     "snare-4b.m4a"
+    ]
+   },
+   {
+    "v": 0.625,
+    "files": [
+     "snare-5a.m4a",
+     "snare-5b.m4a"
+    ]
+   },
+   {
+    "v": 0.75,
+    "files": [
+     "snare-6a.m4a",
+     "snare-6b.m4a"
+    ]
+   },
+   {
+    "v": 0.875,
+    "files": [
+     "snare-7a.m4a",
+     "snare-7b.m4a"
+    ]
+   },
+   {
+    "v": 1,
+    "files": [
+     "snare-8a.m4a",
+     "snare-8b.m4a"
+    ]
+   }
+  ],
+  "hat": [
+   {
+    "v": 0.167,
+    "files": [
+     "hat-1a.m4a",
+     "hat-1b.m4a"
+    ]
+   },
+   {
+    "v": 0.333,
+    "files": [
+     "hat-2a.m4a",
+     "hat-2b.m4a"
+    ]
+   },
+   {
+    "v": 0.5,
+    "files": [
+     "hat-3a.m4a",
+     "hat-3b.m4a"
+    ]
+   },
+   {
+    "v": 0.667,
+    "files": [
+     "hat-4a.m4a",
+     "hat-4b.m4a"
+    ]
+   },
+   {
+    "v": 0.833,
+    "files": [
+     "hat-5a.m4a",
+     "hat-5b.m4a"
+    ]
+   },
+   {
+    "v": 1,
+    "files": [
+     "hat-6a.m4a",
+     "hat-6b.m4a"
+    ]
+   }
+  ],
+  "ohat": [
+   {
+    "v": 0.25,
+    "files": [
+     "ohat-1a.m4a",
+     "ohat-1b.m4a"
+    ]
+   },
+   {
+    "v": 0.5,
+    "files": [
+     "ohat-2a.m4a",
+     "ohat-2b.m4a"
+    ]
+   },
+   {
+    "v": 0.75,
+    "files": [
+     "ohat-3a.m4a",
+     "ohat-3b.m4a"
+    ]
+   },
+   {
+    "v": 1,
+    "files": [
+     "ohat-4a.m4a",
+     "ohat-4b.m4a"
+    ]
+   }
+  ],
+  "ride": [
+   {
+    "v": 0.2,
+    "files": [
+     "ride-1a.m4a",
+     "ride-1b.m4a"
+    ]
+   },
+   {
+    "v": 0.4,
+    "files": [
+     "ride-2a.m4a",
+     "ride-2b.m4a"
+    ]
+   },
+   {
+    "v": 0.6,
+    "files": [
+     "ride-3a.m4a",
+     "ride-3b.m4a"
+    ]
+   },
+   {
+    "v": 0.8,
+    "files": [
+     "ride-4a.m4a",
+     "ride-4b.m4a"
+    ]
+   },
+   {
+    "v": 1,
+    "files": [
+     "ride-5a.m4a",
+     "ride-5b.m4a"
+    ]
+   }
+  ],
+  "bell": [
+   {
+    "v": 0.333,
+    "files": [
+     "bell-1a.m4a",
+     "bell-1b.m4a"
+    ]
+   },
+   {
+    "v": 0.667,
+    "files": [
+     "bell-2a.m4a",
+     "bell-2b.m4a"
+    ]
+   },
+   {
+    "v": 1,
+    "files": [
+     "bell-3a.m4a",
+     "bell-3b.m4a"
+    ]
+   }
+  ],
+  "crash": [
+   {
+    "v": 0.333,
+    "files": [
+     "crash-1a.m4a",
+     "crash-1b.m4a"
+    ]
+   },
+   {
+    "v": 0.667,
+    "files": [
+     "crash-2a.m4a",
+     "crash-2b.m4a"
+    ]
+   },
+   {
+    "v": 1,
+    "files": [
+     "crash-3a.m4a",
+     "crash-3b.m4a"
+    ]
+   }
+  ],
+  "tom1": [
+   {
+    "v": 0.333,
+    "files": [
+     "tom1-1a.m4a"
+    ]
+   },
+   {
+    "v": 0.667,
+    "files": [
+     "tom1-2a.m4a"
+    ]
+   },
+   {
+    "v": 1,
+    "files": [
+     "tom1-3a.m4a"
+    ]
+   }
+  ],
+  "tom2": [
+   {
+    "v": 0.333,
+    "files": [
+     "tom2-1a.m4a"
+    ]
+   },
+   {
+    "v": 0.667,
+    "files": [
+     "tom2-2a.m4a"
+    ]
+   },
+   {
+    "v": 1,
+    "files": [
+     "tom2-3a.m4a"
+    ]
+   }
+  ],
+  "tom3": [
+   {
+    "v": 0.333,
+    "files": [
+     "tom3-1a.m4a"
+    ]
+   },
+   {
+    "v": 0.667,
+    "files": [
+     "tom3-2a.m4a"
+    ]
+   },
+   {
+    "v": 1,
+    "files": [
+     "tom3-3a.m4a"
+    ]
+   }
+  ],
+  "tom4": [
+   {
+    "v": 0.333,
+    "files": [
+     "tom4-1a.m4a"
+    ]
+   },
+   {
+    "v": 0.667,
+    "files": [
+     "tom4-2a.m4a"
+    ]
+   },
+   {
+    "v": 1,
+    "files": [
+     "tom4-3a.m4a"
+    ]
+   }
+  ]
+ }
+}

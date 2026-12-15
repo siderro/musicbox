@@ -45,13 +45,17 @@ export function createBar(root, { nav, actions }) {
 
   // ---------- zvuk, mix, klávesy ----------
   const soundSel = selectBox([['ep', T.soundEp], ['pad', T.soundPad]], store.get().chordSound, (v) => store.set({ chordSound: v }), { 'aria-label': T.sound, class: 'inline-select' });
+  // vzorky × syntéza: kvůli srovnání a jako záloha
+  const sourceSel = selectBox([['samples', T.soundSamples], ['synth', T.soundSynth]], store.get().sound, (v) => store.set({ sound: v }), { class: 'inline-select' });
   const sliders = FADERS.map((name) => h('input', {
     type: 'range', min: 0, max: 1, step: 0.01, class: 'bar-range', 'aria-label': T.faders[name],
     oninput: (e) => store.set({ mix: { ...store.get().mix, [name]: Number(e.target.value) } }),
   }));
   const mix = h('details', { class: 'bar-pop bar-groove' },
     h('summary', {}, 'mix'),
-    h('div', { class: 'bar-pop-body bar-mix' }, FADERS.map((name, i) => h('label', {}, h('span', {}, T.faders[name]), sliders[i]))));
+    h('div', { class: 'bar-pop-body bar-mix' },
+      FADERS.map((name, i) => h('label', {}, h('span', {}, T.faders[name]), sliders[i])),
+      h('label', { title: T.soundSourceTip }, h('span', {}, T.soundSource), sourceSel)));
   const keys = h('details', { class: 'bar-pop' },
     h('summary', { title: 'Klávesové zkratky' }, '?'),
     h('ul', { class: 'bar-pop-body bar-keys' }, T.shortcuts.split(' · ').map((s) => {
@@ -140,6 +144,7 @@ export function createBar(root, { nav, actions }) {
     const grooves = Object.entries(GROOVES).filter(([, g]) => g.meter.join('/') === prog.meter.join('/'));
     setOptions(grooveSel, grooves.map(([id, g]) => [id, g.name]), st.groove);
     soundSel.value = st.chordSound;
+    sourceSel.value = st.sound;
     soundLabel.hidden = st.tab === 'comp';
     tempoOut.textContent = st.tempo;
     tempoRange.value = st.tempo;

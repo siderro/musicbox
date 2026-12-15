@@ -8,7 +8,7 @@ Webová stránka na cvičení kytary:
 - **Ladička**: přes mikrofon.
 - **Metronom**: klik, woodblock nebo bicí.
 
-Celé je to čistý HTML/CSS/JS bez buildu a bez závislostí. Vzhled je prostá stránka: bílé pozadí, černý text, barvu mají jen pruhy zdrojů tónů. Původní skeuomorfní podoba (kazetový deck, ladička a metronom jako přístroje) je v tagu `v1-skeuo` a na screenshotech v `docs/legacy-ui/`. Zvuk se syntetizuje přímo v prohlížeči (Web Audio API).
+Celé je to čistý HTML/CSS/JS bez buildu a bez závislostí. Vzhled je prostá stránka: bílé pozadí, černý text, barvu mají jen pruhy zdrojů tónů. Původní skeuomorfní podoba (kazetový deck, ladička a metronom jako přístroje) je v tagu `v1-skeuo` a na screenshotech v `docs/legacy-ui/`. Zvuk hraje Web Audio API. Bicí a basa jsou vzorky skutečných nástrojů z volných knihoven (`samples/`, autoři v `samples/CREDITS.md`, převod v `tools/samples/`). Načítají se po startu, do té doby a při volbě *mix → Nástroje: syntéza* hraje původní syntéza. Plán dalšího zvuku je v `docs/plan-zvuk.md`.
 
 ## Spuštění
 

@@ -13,10 +13,18 @@ const levels = {};
 
 export const getCtx = () => ctx;
 
+// kdo potřebuje AudioContext hned, jak vznikne (dekódování vzorků)
+const readyHooks = [];
+export function onAudioReady(fn) {
+  if (ctx) fn(ctx);
+  else readyHooks.push(fn);
+}
+
 export function ensureAudio() {
   if (!ctx) {
     ctx = new AudioContext({ latencyHint: 'interactive' });
     build();
+    readyHooks.splice(0).forEach((fn) => fn(ctx));
   }
   if (ctx.state !== 'running') ctx.resume();
   return ctx;

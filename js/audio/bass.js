@@ -2,8 +2,10 @@
 
 import { getCtx, busInput, registerVoice } from './engine.js';
 import { midiToFreq } from '../theory/notes.js';
+import { bassNote } from './band.js';
 
 export function playBass(m, t, dur, v = 0.8) {
+  if (bassNote(m, t, dur, v)) return;
   const ctx = getCtx();
   const f = midiToFreq(m);
   const saw = ctx.createOscillator();

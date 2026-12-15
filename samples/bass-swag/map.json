@@ -1,0 +1,280 @@
+{
+ "type": "pitched",
+ "name": "Swagbass (Karoryfer)",
+ "credit": "D. Smolken, Karoryfer Samples",
+ "license": "CC0 1.0",
+ "url": "https://github.com/sfzinstruments/karoryfer.swagbass",
+ "release": 0.12,
+ "notes": [
+  {
+   "root": 33,
+   "tune": -10,
+   "layers": [
+    {
+     "v": 0.35,
+     "files": [
+      "33-p1.m4a",
+      "33-p2.m4a"
+     ]
+    },
+    {
+     "v": 0.7,
+     "files": [
+      "33-f1.m4a",
+      "33-f2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "33-fff1.m4a",
+      "33-fff2.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 36,
+   "tune": -8,
+   "layers": [
+    {
+     "v": 0.35,
+     "files": [
+      "36-p1.m4a",
+      "36-p2.m4a"
+     ]
+    },
+    {
+     "v": 0.7,
+     "files": [
+      "36-f1.m4a",
+      "36-f2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "36-fff1.m4a",
+      "36-fff2.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 39,
+   "tune": -6,
+   "layers": [
+    {
+     "v": 0.35,
+     "files": [
+      "39-p1.m4a",
+      "39-p2.m4a"
+     ]
+    },
+    {
+     "v": 0.7,
+     "files": [
+      "39-f1.m4a",
+      "39-f2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "39-fff1.m4a",
+      "39-fff2.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 42,
+   "tune": 1,
+   "layers": [
+    {
+     "v": 0.35,
+     "files": [
+      "42-p1.m4a",
+      "42-p2.m4a"
+     ]
+    },
+    {
+     "v": 0.7,
+     "files": [
+      "42-f1.m4a",
+      "42-f2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "42-fff1.m4a",
+      "42-fff2.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 45,
+   "tune": -8,
+   "layers": [
+    {
+     "v": 0.35,
+     "files": [
+      "45-p1.m4a",
+      "45-p2.m4a"
+     ]
+    },
+    {
+     "v": 0.7,
+     "files": [
+      "45-f1.m4a",
+      "45-f2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "45-fff1.m4a",
+      "45-fff2.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 48,
+   "tune": -6,
+   "layers": [
+    {
+     "v": 0.35,
+     "files": [
+      "48-p1.m4a",
+      "48-p2.m4a"
+     ]
+    },
+    {
+     "v": 0.7,
+     "files": [
+      "48-f1.m4a",
+      "48-f2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "48-fff1.m4a",
+      "48-fff2.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 51,
+   "tune": -3,
+   "layers": [
+    {
+     "v": 0.35,
+     "files": [
+      "51-p1.m4a",
+      "51-p2.m4a"
+     ]
+    },
+    {
+     "v": 0.7,
+     "files": [
+      "51-f1.m4a",
+      "51-f2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "51-fff1.m4a",
+      "51-fff2.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 54,
+   "tune": -3,
+   "layers": [
+    {
+     "v": 0.35,
+     "files": [
+      "54-p1.m4a",
+      "54-p2.m4a"
+     ]
+    },
+    {
+     "v": 0.7,
+     "files": [
+      "54-f1.m4a",
+      "54-f2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "54-fff1.m4a",
+      "54-fff2.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 57,
+   "tune": -4,
+   "layers": [
+    {
+     "v": 0.35,
+     "files": [
+      "57-p1.m4a",
+      "57-p2.m4a"
+     ]
+    },
+    {
+     "v": 0.7,
+     "files": [
+      "57-f1.m4a",
+      "57-f2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "57-fff1.m4a",
+      "57-fff2.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 60,
+   "tune": -6,
+   "layers": [
+    {
+     "v": 0.35,
+     "files": [
+      "60-p1.m4a",
+      "60-p2.m4a"
+     ]
+    },
+    {
+     "v": 0.7,
+     "files": [
+      "60-f1.m4a",
+      "60-f2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "60-fff1.m4a",
+      "60-fff2.m4a"
+     ]
+    }
+   ]
+  }
+ ]
+}

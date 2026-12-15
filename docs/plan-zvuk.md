@@ -1,6 +1,8 @@
 # Plán: zvuk jako živá kapela
 
-Stav: návrh ke schválení (2026-12-15). Připravil ho tým tří výzkumníků:
+Stav: fáze 1–2 hotové (2026-12-15): převod vzorků, sampler, bicí MuldjordKit a basa Swagbass. Basa je ve fázi 2 navíc. Swagbass sedí rozsahem přesně (nejnižší tón A1 = nejnižší tón grooveboxu), FreePats basa měla jen 12 vzorků v jedné vrstvě. Formát AAC .m4a: Chrome ho dekóduje bez posunu nástupu (ověřeno), Safari zbývá ověřit.
+
+Původně: Připravil ho tým tří výzkumníků:
 
 - vzorky a knihovny,
 - expresivní sólová kytara,

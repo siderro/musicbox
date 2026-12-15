@@ -5,7 +5,7 @@ const STORAGE_KEY = 'musicbox.v1';
 const PERSISTED = [
   'tab', 'key', 'progression', 'groove', 'tempo', 'chordSound', 'mix', 'countIn', 'humanize',
   'labelMode', 'posCenter', 'a4', 'tunerMode', 'metro', 'approachByProgression', 'wikiOpen',
-  'sazbaByProgression', 'rhythmByProgression', 'compMode', 'soloGuitar',
+  'sazbaByProgression', 'rhythmByProgression', 'compMode', 'soloGuitar', 'sound',
 ];
 
 const DEFAULTS = {
@@ -25,6 +25,7 @@ const DEFAULTS = {
   rhythmByProgression: {},
   compMode: 'demo',
   soloGuitar: false, // v Sólování doprovází kytara místo kláves
+  sound: 'samples', // samples = vzorkované nástroje, synth = původní syntéza (pro srovnání)
   wikiOpen: true,
   posCenter: 6.5,
   a4: 440,

@@ -1,0 +1,31 @@
+# Převod vzorků
+
+`build.mjs` udělá z velkých zdrojových knihoven (FLAC/WAV, desítky až stovky MB) malé sady pro web v `samples/<nástroj>/`: vybrané vrstvy, zkrácené, AAC `.m4a`, `map.json` pro `js/audio/sampler.js`. Zdroje nejsou v repu.
+
+Potřeba: Node, ffmpeg (s AAC), `bsdtar` (macOS má, rozbalí .7z).
+
+## Stažení zdrojů
+
+```sh
+SRC=~/musicbox-src   # libovolná složka mimo repo
+mkdir -p $SRC/drums $SRC/swag/notes
+
+# MuldjordKit (CC-BY 4.0), 157 MB
+curl -L -o $SRC/drums/kit.7z https://github.com/freepats/muldjordkit/releases/download/2020-10-18/MuldjordKit-SFZ+FLAC-20201018.7z
+(cd $SRC/drums && bsdtar xf kit.7z && rm kit.7z)
+
+# Swagbass (CC0) – jen potřebné tóny, vrstvy p/f/fff, střídání 1 a 2 (~45 MB)
+for p in a2 c3 eb3 gb3 a3 c4 eb4 gb4 a4 c5; do for v in p f fff; do for r in 1 2; do
+  curl -sL -o $SRC/swag/notes/${p}_${v}_rr$r.wav https://raw.githubusercontent.com/sfzinstruments/karoryfer.swagbass/master/notes/${p}_${v}_rr$r.wav
+done; done; done
+curl -sL -o $SRC/swag/LICENSE https://raw.githubusercontent.com/sfzinstruments/karoryfer.swagbass/master/LICENSE
+```
+
+## Převod
+
+```sh
+node tools/samples/build.mjs $SRC                 # všechny nástroje
+node tools/samples/build.mjs $SRC bass-swag       # jen jeden
+```
+
+Nový nástroj = nová funkce v `INSTRUMENTS` (výběr souborů a vrstev) a řádek v `samples/CREDITS.md`. Bere se jen licence, která dovoluje veřejné repo: CC0, CC-BY (ne CC-BY-SA).

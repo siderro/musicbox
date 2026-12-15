@@ -1,6 +1,7 @@
 // Syntetizované bicí ve stylu 808/909. Každá funkce naplánuje jeden úder na čas t.
 
 import { getCtx, busInput, noise, registerVoice } from './engine.js';
+import { hit } from './band.js';
 
 const METAL_RATIOS = [2, 3, 4.16, 5.43, 6.79, 8.21];
 let openHat = null;
@@ -169,13 +170,16 @@ export function crash(t, v = 1) {
   registerVoice(mg, oscs, t + 1.6);
 }
 
+// Vzorkovaná souprava, když je připravená; jinak syntéza. Rim a clap souprava nemá.
+const sampled = (name, synth) => (t, v = 1) => hit(name, t, v) || synth(t, v);
+
 export const DRUM_VOICES = {
-  kick,
-  snare,
+  kick: sampled('kick', kick),
+  snare: sampled('snare', snare),
   rim,
   clap,
-  hat: (t, v) => hat(t, v, false),
-  ohat: (t, v) => hat(t, v, true),
-  ride,
-  crash,
+  hat: sampled('hat', (t, v) => hat(t, v, false)),
+  ohat: sampled('ohat', (t, v) => hat(t, v, true)),
+  ride: sampled('ride', ride),
+  crash: sampled('crash', crash),
 };

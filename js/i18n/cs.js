@@ -188,6 +188,10 @@ export const T = {
   },
 
   wikiExample: (ex, here) => `Příklad v ${ex}, ty hraješ ${here}: tvoje hmaty jsou v tabulce výš.`,
+  soundSource: 'Nástroje',
+  soundSourceTip: 'Vzorky skutečných nástrojů, nebo původní syntéza (pro srovnání)',
+  soundSamples: 'vzorky',
+  soundSynth: 'syntéza',
   shapeCap: 'hmat – jak ho držíš',
   neckCap: 'kde leží na krku · šedé kroužky = ostatní tóny tóniny',
   levelLegend: '• začátečník · •• mírně pokročilý · ••• pokročilý',
