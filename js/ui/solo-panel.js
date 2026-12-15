@@ -51,13 +51,15 @@ export function createSoloPanel(root, { groove }) {
   // dok s lickem pod pruhy: tabulatura, kde lick zazní, přehrávání
   const tabBox = h('div', { class: 'tab-scroll' });
   const lickBtn = h('button', { type: 'button', class: 'play-lick', onclick: () => toggleLick() });
+  // lick i s groovem jedním klikem, bez scrollování nahoru k přehrávání
+  const lickGrooveBtn = h('button', { type: 'button', class: 'play-lick', onclick: () => playWithGroove() }, '▶ ', T.playLickGroove);
   const lickTitle = h('b', { class: 'lick-title' });
   const lickWhere = h('span', { class: 'lick-where' });
   const lickShifts = h('span', { class: 'lick-shifts' });
   const lickTip = h('p', { class: 'lick-tip' });
   const lickClose = h('button', { type: 'button', class: 'lick-close', title: T.closeLick, onclick: () => closeLick() }, '×');
   const lickArea = h('section', { class: 'lick-dock', hidden: true },
-    h('div', { class: 'lick-head' }, lickBtn, lickTitle, lickWhere, lickShifts, lickClose), lickTip, tabBox);
+    h('div', { class: 'lick-head' }, lickBtn, lickGrooveBtn, lickTitle, lickWhere, lickShifts, lickClose), lickTip, tabBox);
 
   // orientace nahoře: tónina se stupni, pod mapou TEĎ → DALŠÍ se spojením akordů
   const keyStrip = createKeyStrip();
@@ -291,7 +293,23 @@ export function createSoloPanel(root, { groove }) {
   }
 
   // ---------- licky: každý patří k pruhu a hraje se přes jeho akord ----------
-  const actionsRef = { silence: () => {} };
+  const actionsRef = { silence: () => {}, playGroove: () => {} };
+  let lickAfterStart = false; // spustit lick, jakmile groove dojede odpočet
+
+  function playWithGroove() {
+    if (!lick) return;
+    if (lick.playback || isRunning('groove')) {
+      toggleLick();
+      return;
+    }
+    lickAfterStart = true;
+    actionsRef.playGroove();
+    drawLickGrooveBtn();
+  }
+
+  function drawLickGrooveBtn() {
+    lickGrooveBtn.hidden = isRunning('groove') && !lickAfterStart;
+  }
 
   function lickChip(id, lane) {
     const def = LICKS[id];
@@ -541,8 +559,16 @@ export function createSoloPanel(root, { groove }) {
   onTransport((e) => {
     if (e.program && e.program !== 'groove') return;
     if (!res) return;
+    if (e.type === 'start' || e.type === 'stop') drawLickGrooveBtn();
+    if (e.type === 'stop') lickAfterStart = false;
     if (e.type === 'chord') {
       setSegment(analysis.byBar[e.data.bar]?.[e.data.seg] ?? cur);
+      // první takt po odpočtu: lick si najde nejbližší svůj akord
+      if (lickAfterStart) {
+        lickAfterStart = false;
+        drawLickGrooveBtn();
+        if (lick && !lick.playback) toggleLick();
+      }
     } else if (e.type === 'beat') {
       // aktuální takt bereme z dob – opakovaný akord (Am Am) chord událost nepošle znovu
       const segs = analysis.byBar[e.data.bar];
@@ -598,6 +624,9 @@ export function createSoloPanel(root, { groove }) {
     stopLick: stopLickPlayhead,
     setSilence(fn) {
       actionsRef.silence = fn;
+    },
+    setPlayGroove(fn) {
+      actionsRef.playGroove = fn;
     },
     isLickSelected: () => !!lick,
     closeLick,

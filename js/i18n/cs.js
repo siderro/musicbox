@@ -53,6 +53,7 @@ export const T = {
   legendLick: 'tón licku',
   playLick: 'Přehrát lick',
   stopLick: 'Zastavit',
+  playLickGroove: 's groovem',
   lickHint: 'Přes běžící groove začne lick na příští první době. Jinak se odpočítá jeden takt.',
   level: ['', 'začátečník', 'mírně pokročilý', 'pokročilý'],
   noSolo: 'K tomuto kolečku zatím není nic připravené – doplň `solo` v js/data/progressions.js.',
