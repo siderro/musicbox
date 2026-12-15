@@ -31,6 +31,13 @@ done; done   # B4 a E5 nemají vrstvu 3
 curl -sL -o $SRC/rhodes/LICENSE https://raw.githubusercontent.com/sfzinstruments/jlearman.jRhodes3d/master/LICENSE
 ```
 
+## Akustická kytara (FreePats FSS Steel String, GPL s výjimkou, 13 MB)
+
+```sh
+mkdir -p $SRC/steel
+curl -L https://freepats.zenvoid.org/Guitar/FSS-SteelStringGuitar/FSS-SteelStringGuitar-SFZ-20200521.tar.xz | tar xJ -C $SRC/steel
+```
+
 ## Hra bubeníků (Groove MIDI Dataset, CC-BY 4.0, 3 MB)
 
 ```sh

@@ -2,10 +2,10 @@
 // (nebo když je v mixu zvolená syntéza), hrají syntetické hlasy z drums.js a bass.js.
 
 import { store } from '../state/store.js';
-import { onAudioReady } from './engine.js';
+import { onAudioReady, getCtx, busInput } from './engine.js';
 import { prefetch, load, playHit, playNote, isReady } from './sampler.js';
 
-export const BAND = { kit: 'drums-muldjord', bass: 'bass-swag', keys: 'keys-rhodes' };
+export const BAND = { kit: 'drums-muldjord', bass: 'bass-swag', keys: 'keys-rhodes', guitar: 'guitar-steel' };
 
 export const useSamples = () => store.get().sound !== 'synth';
 
@@ -22,7 +22,7 @@ const kitVel = (v) => 0.12 + 0.72 * v;
 // Hlasitost vzorků vůči zbytku mixu (změřeno: souprava o ~2,5 dB tišší než syntéza,
 // basa DI má malé RMS – zvednutá tak, aby seděla kousek pod bicími).
 const KIT_GAIN = 1.3;
-const BASS_GAIN = 2.2;
+const BASS_GAIN = 2;
 const KEYS_GAIN = 0.5;
 // nahrávky bubeníků mají plné údery (síla až 127) – o 3 dB tišeji, ať je limiter nemačká
 const PERFORM_GAIN = 0.9;
@@ -54,6 +54,38 @@ export function keysChord(midis, t, dur, v) {
   return true;
 }
 
+// Tón doprovodné kytary (vzorek akustiky), nebo null – pak hraje Karplus-Strong.
+// Vzorky nemají střídání, tak každý tón dostane drobně jiné ladění a sílu.
+const GUITAR_GAIN = 0.31;
+export function guitarNote(midi, t, vel, out) {
+  if (!useSamples() || !isReady(BAND.guitar)) return null;
+  return playNote(BAND.guitar, midi, t, {
+    vel: Math.min(1, vel * (0.9 + Math.random() * 0.2)),
+    dur: null,
+    bus: out,
+    gain: GUITAR_GAIN,
+    cents: (Math.random() - 0.5) * 6,
+  });
+}
+
+// Basa nahraná přímo (DI) má ostré špičky; jemný kompresor jako v každém mixu ji srovná.
+let bassComp = null;
+function bassOut() {
+  const ctx = getCtx();
+  if (bassComp?.ctx === ctx) return bassComp.node;
+  const c = ctx.createDynamicsCompressor();
+  c.threshold.value = -20;
+  c.knee.value = 8;
+  c.ratio.value = 4;
+  c.attack.value = 0.003;
+  c.release.value = 0.12;
+  const makeup = ctx.createGain();
+  makeup.gain.value = 1;
+  c.connect(makeup).connect(busInput('bass'));
+  bassComp = { ctx, node: c };
+  return c;
+}
+
 export function bassNote(m, t, dur, v) {
-  return useSamples() && playNote(BAND.bass, m, t, { vel: v, dur, bus: 'bass', gain: BASS_GAIN });
+  return useSamples() && playNote(BAND.bass, m, t, { vel: v, dur, bus: bassOut(), gain: BASS_GAIN });
 }

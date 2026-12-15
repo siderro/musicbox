@@ -4,6 +4,7 @@
 
 import { getCtx, busInput, noise, registerVoice } from './engine.js';
 import { pluck, warmUp } from './pluck.js';
+import { guitarNote } from './band.js';
 
 let chain = null; // { ctx, input, level }
 let level = 1;
@@ -35,6 +36,24 @@ function guitarIn() {
   input.connect(body).connect(air).connect(out).connect(busInput('chords'));
   chain = { ctx, input, out };
   return input;
+}
+
+// Vzorky skutečné kytary jdou rovnou na hlasitost kytary (tělo a ořez jsou jen pro Karplus-Strong);
+// dlaň dostane tmavý filtr.
+function sampleOut(t, palm) {
+  guitarIn();
+  if (!palm) return chain.out;
+  const lp = getCtx().createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.Q.value = 0.7;
+  lp.frequency.setValueAtTime(900, t);
+  lp.connect(chain.out);
+  return lp;
+}
+
+// Jeden tón struny: vzorek, nebo Karplus-Strong. vel 0–1 jako síla úderu.
+function stringNote(midi, t, vel, palm, ksVel, ksBus) {
+  return guitarNote(midi, t, vel, sampleOut(t, palm)) ?? pluck(midi, t, { vel: ksVel, bus: ksBus() });
 }
 
 // Hlasitost kytary zvlášť od kláves (0 = „hraju sám“).
@@ -96,12 +115,13 @@ export function strum(notes, time, { dir = 'down', vel = 0.8, spread, mute = fal
   }
   // rozprostření: nahoru rychleji, silnější úhoz rychleji
   const gap = spread ?? (dir === 'up' ? 0.008 : 0.013) * (1.25 - 0.45 * vel);
-  const lp = strokeFilter(time, vel, palm);
+  let lp = null;
+  const ks = () => (lp ??= strokeFilter(time, vel, palm));
   list.forEach((n, i) => {
     const t = time + i * gap;
     // první struny úhozu dostanou nejvíc, ke konci ruka slábne
     const v = vel * (1 - 0.06 * i) * (mute ? 0.5 : 0.36);
-    const note = pluck(n.midi, t, { vel: Math.max(0.02, v), bus: lp });
+    const note = stringNote(n.midi, t, vel * (1 - 0.06 * i) * (mute ? 0.7 : 1), palm, Math.max(0.02, v), ks);
     onString(n.s, t, note);
     if (mute) note.release(t + 0.012, 0.012);
     else if (palm) note.release(t + Math.min(dur, 0.16), 0.05);
@@ -116,8 +136,7 @@ export function strum(notes, time, { dir = 'down', vel = 0.8, spread, mute = fal
 // s = číslo struny (nepovinné), aby nový tón utlumil předchozí na téže struně.
 export function pickNote(midi, time, { vel = 0.7, dur = 1, palm = false, s } = {}) {
   if (!getCtx()) return;
-  const lp = strokeFilter(time, vel, palm);
-  const note = pluck(midi, time, { vel: 0.42 * vel, bus: lp });
+  const note = stringNote(midi, time, vel, palm, 0.42 * vel, () => strokeFilter(time, vel, palm));
   onString(s, time, note);
   note.release(time + (palm ? Math.min(dur, 0.16) : Math.max(0.05, dur)), 0.06);
 }

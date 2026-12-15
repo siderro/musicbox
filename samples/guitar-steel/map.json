@@ -1,0 +1,589 @@
+{
+ "type": "pitched",
+ "name": "FSS Steel String Guitar (FreePats)",
+ "credit": "Gary Campion (FlameStudios), FreePats úprava roberto@zenvoid.org",
+ "license": "GPL-3.0+ se zvláštní výjimkou FreePats",
+ "url": "http://freepats.zenvoid.org/Guitar/steel-acoustic-guitar.html",
+ "release": 0.15,
+ "notes": [
+  {
+   "root": 40,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "40-mv.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "40-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 41,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "41-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 42,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "42-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 43,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "43-mv.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "43-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 44,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "44-mv.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "44-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 45,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "45-mv.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "45-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 46,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "46-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 47,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "47-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 48,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "48-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 49,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "49-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 50,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "50-mv.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "50-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 51,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "51-mv.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "51-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 52,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "52-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 53,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "53-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 54,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "54-mv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 55,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "55-mv.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "55-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 56,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "56-mv.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "56-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 57,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "57-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 58,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "58-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 59,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "59-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 60,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "60-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 61,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "61-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 62,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "62-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 63,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "63-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 64,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "64-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 65,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "65-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 66,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "66-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 67,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "67-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 68,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "68-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 69,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "69-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 70,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "70-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 71,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "71-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 72,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "72-mv.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "72-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 73,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "73-mv.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "73-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 74,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "74-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 75,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "75-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 76,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "76-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 77,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "77-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 78,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "78-mv.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "78-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 79,
+   "layers": [
+    {
+     "v": 1,
+     "files": [
+      "79-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 80,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "80-mv.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "80-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 81,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "81-mv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 82,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "82-mv.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "82-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 83,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "83-mv.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "files": [
+      "83-hv.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 84,
+   "layers": [
+    {
+     "v": 0.6,
+     "files": [
+      "84-mv.m4a"
+     ]
+    }
+   ]
+  }
+ ]
+}

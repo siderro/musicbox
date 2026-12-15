@@ -180,7 +180,39 @@ function keysRhodes() {
   };
 }
 
-const INSTRUMENTS = { 'drums-muldjord': drumsMuldjord, 'bass-swag': bassSwag, 'keys-rhodes': keysRhodes };
+// FSS Steel String Guitar (FreePats, Seagull): skoro každý půltón E2–C6 nahraný zvlášť,
+// silný úder (HV), u některých tónů i střední (MV).
+function guitarSteel() {
+  const base = join(SRC, 'steel', 'FSS-SteelStringGuitar-SFZ-20200521');
+  const smp = join(base, 'samples');
+  const have = new Set(readdirSync(smp));
+  const roots = [...new Set([...have].map((f) => Number(f.match(/_(\d+)\.wav$/)?.[1])).filter(Number.isFinite))].sort((a, b) => a - b);
+  const files = [];
+  const notes = roots.map((root) => ({
+    root,
+    layers: [['MV', 0.6], ['HV', 1]].filter(([dyn]) => have.has(`${dyn}_${root}.wav`)).map(([dyn, v]) => {
+      const out = `${root}-${dyn.toLowerCase()}.m4a`;
+      files.push({ src: join(smp, `${dyn}_${root}.wav`), out, dur: 4, fade: 1.5, ch: 1, kbps: 96 });
+      return { v, files: [out] };
+    }),
+  }));
+  return {
+    files,
+    license: join(base, 'readme.txt'),
+    extra: [join(base, 'gpl.txt')],
+    map: {
+      type: 'pitched',
+      name: 'FSS Steel String Guitar (FreePats)',
+      credit: 'Gary Campion (FlameStudios), FreePats úprava roberto@zenvoid.org',
+      license: 'GPL-3.0+ se zvláštní výjimkou FreePats',
+      url: 'http://freepats.zenvoid.org/Guitar/steel-acoustic-guitar.html',
+      release: 0.15,
+      notes,
+    },
+  };
+}
+
+const INSTRUMENTS = { 'drums-muldjord': drumsMuldjord, 'bass-swag': bassSwag, 'keys-rhodes': keysRhodes, 'guitar-steel': guitarSteel };
 
 // ---------- převod ----------
 function encode({ src, out, dur, fade, ch, kbps }, dir) {
@@ -192,7 +224,7 @@ function encode({ src, out, dur, fade, ch, kbps }, dir) {
 
 for (const [id, build] of Object.entries(INSTRUMENTS)) {
   if (ONLY.length && !ONLY.includes(id)) continue;
-  const { files, map, license } = build();
+  const { files, map, license, extra = [] } = build();
   const dir = join(ROOT, 'samples', id);
   if (existsSync(dir)) rmSync(dir, { recursive: true });
   mkdirSync(dir, { recursive: true });
@@ -201,6 +233,7 @@ for (const [id, build] of Object.entries(INSTRUMENTS)) {
     process.stdout.write(`\r${id}: ${i + 1}/${files.length}`);
   });
   copyFileSync(license, join(dir, 'LICENSE.txt'));
+  extra.forEach((f) => copyFileSync(f, join(dir, f.split('/').pop())));
   writeFileSync(join(dir, 'map.json'), `${JSON.stringify(map, null, 1)}\n`);
   const kb = files.reduce((s, f) => s + readFileSync(join(dir, f.out)).length, 0) / 1024;
   console.log(`\r${id}: ${files.length} souborů, ${(kb / 1024).toFixed(1)} MB`);

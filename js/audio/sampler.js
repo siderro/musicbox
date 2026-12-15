@@ -90,7 +90,7 @@ function voice(buf, t, { gain = 1, rate = 1, dur = null, release = 0.08, bus, pa
     out = p;
   }
   src.connect(g);
-  out.connect(busInput(bus));
+  out.connect(typeof bus === 'string' ? busInput(bus) : bus);
   const natural = (buf.duration - offset) / rate;
   const end = dur == null ? t + natural : Math.min(t + natural, t + dur + release * 4);
   if (dur != null) g.gain.setTargetAtTime(0, t + dur, release / 3);
