@@ -43,7 +43,7 @@ export function createLeadVoice() {
         flush();
         const legato = p && (p.ev.t.leg === 'h' || p.ev.t.leg === 'p');
         byString.get(ev.s)?.release(t, legato ? 0.004 : 0.012);
-        voice = pluck(ev.midi, t, { vel: legato ? vel * 0.6 : vel });
+        voice = pluck(ev.midi, t, { vel: legato ? vel * 0.6 : vel, legato });
         byString.set(ev.s, voice);
         if (ev.t.release && ev.bendSemis) {
           voice.holdPitch(ev.bendSemis, t);

@@ -100,6 +100,7 @@ function voice(buf, t, { gain = 1, rate = 1, dur = null, release = 0.08, bus, pa
   return {
     src,
     gain: g,
+    rate,
     // utlumení odjinud (nový úder na stejnou strunu, zavřený hi-hat)
     release(at, time = 0.03) {
       g.gain.cancelScheduledValues(at);
@@ -126,7 +127,7 @@ export function playHit(id, name, t, { vel = 1, bus = 'drums', gain = 1 } = {}) 
 }
 
 // Tónový nástroj: MIDI tón, délka v s. Vrací hlas (pro bend/utlumení) nebo null.
-export function playNote(id, midi, t, { vel = 0.8, dur = 1, bus = 'chords', gain = 1, release, pan = 0, cents = 0 } = {}) {
+export function playNote(id, midi, t, { vel = 0.8, dur = 1, bus = 'chords', gain = 1, release, pan = 0, cents = 0, offset = 0 } = {}) {
   const inst = instruments.get(id);
   if (!inst?.ready) return null;
   const notes = inst.map.notes;
@@ -136,5 +137,5 @@ export function playNote(id, midi, t, { vel = 0.8, dur = 1, bus = 'chords', gain
   const buf = inst.buffers.get(pickFile(`${id}:${note.root}:${layer.v}`, layer));
   if (!buf) return null;
   const rate = 2 ** ((100 * (midi - note.root) + (note.tune ?? 0) + cents) / 1200);
-  return voice(buf, t, { gain: gain * layerGain(vel, layer), rate, dur, release: release ?? inst.map.release ?? 0.1, bus, pan });
+  return voice(buf, t, { gain: gain * layerGain(vel, layer), rate, dur, release: release ?? inst.map.release ?? 0.1, bus, pan, offset });
 }

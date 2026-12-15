@@ -3,6 +3,7 @@
 
 import { getCtx, busInput, registerVoice } from './engine.js';
 import { midiToFreq } from '../theory/notes.js';
+import { leadNote } from './band.js';
 
 const cache = new Map();
 const LENGTH = 4;
@@ -43,7 +44,12 @@ export function warmUp(midis) {
 
 // bus = jméno sběrnice nebo přímo AudioNode (kytara si tak vkládá vlastní filtr).
 // Vrací ovladač tónu. Zdroj hraje celou délku bufferu, konec tónu řídí release().
-export function pluck(midi, t, { vel = 0.8, bus = 'lead' } = {}) {
+export function pluck(midi, t, { vel = 0.8, bus = 'lead', legato = false } = {}) {
+  // sólo hraje vzorkovaná elektrická kytara, když je načtená
+  if (bus === 'lead') {
+    const sampled = leadNote(midi, t, vel, legato);
+    if (sampled) return sampled;
+  }
   const ctx = getCtx();
   const { buf, rate } = ksBuffer(midi);
   const src = ctx.createBufferSource();

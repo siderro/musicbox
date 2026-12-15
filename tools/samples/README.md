@@ -38,6 +38,16 @@ mkdir -p $SRC/steel
 curl -L https://freepats.zenvoid.org/Guitar/FSS-SteelStringGuitar/FSS-SteelStringGuitar-SFZ-20200521.tar.xz | tar xJ -C $SRC/steel
 ```
 
+## Elektrická kytara pro sólo (Karoryfer Emilyguitar, CC0, ~75 MB)
+
+```sh
+mkdir -p $SRC/emily/notes
+for p in e2 gb2 a2 c3 eb3 gb3 a3 c4 eb4 gb4 a4 c5 eb5 gb5 a5 c6 d6; do for v in p mp mf f; do for r in 1 2; do
+  curl -sL -o $SRC/emily/notes/${p}_${v}_rr$r.wav https://raw.githubusercontent.com/sfzinstruments/karoryfer.emilyguitar/master/notes/${p}_${v}_rr$r.wav
+done; done; done
+curl -sL -o $SRC/emily/LICENSE https://raw.githubusercontent.com/sfzinstruments/karoryfer.emilyguitar/master/LICENSE
+```
+
 ## Hra bubeníků (Groove MIDI Dataset, CC-BY 4.0, 3 MB)
 
 ```sh

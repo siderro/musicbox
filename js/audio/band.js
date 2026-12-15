@@ -5,7 +5,7 @@ import { store } from '../state/store.js';
 import { onAudioReady, getCtx, busInput } from './engine.js';
 import { prefetch, load, playHit, playNote, isReady } from './sampler.js';
 
-export const BAND = { kit: 'drums-muldjord', bass: 'bass-swag', keys: 'keys-rhodes', guitar: 'guitar-steel' };
+export const BAND = { kit: 'drums-muldjord', bass: 'bass-swag', keys: 'keys-rhodes', guitar: 'guitar-steel', lead: 'guitar-emily' };
 
 export const useSamples = () => store.get().sound !== 'synth';
 
@@ -84,6 +84,76 @@ function bassOut() {
   c.connect(makeup).connect(busInput('bass'));
   bassComp = { ctx, node: c };
   return c;
+}
+
+// ---------- sólová kytara ----------
+// Elektrická kytara (vzorky DI) přes kombo v engine.js. Vrací stejné ovládání jako pluck.js
+// (rampPitch, holdPitch, vibrato, release), aby lead-voice a lick-player nic neměnily.
+// Bend: S-křivka se zákmitem (výš o ~8 centů a usadí se), vibrato jen nahoru od tónu
+// se zpožděným náběhem – tak to dělá ruka na struně.
+const LEAD_GAIN = 0.8;
+
+function sCurve(from, to, n = 48, overshoot = 0) {
+  const c = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = i / (n - 1);
+    const s = x * x * (3 - 2 * x); // smoothstep
+    // zákmit: plynulý hrb od 60 % do konce, vrchol v 80 %, na konci zpět na cíl
+    const over = overshoot * Math.sin(Math.PI * Math.min(1, Math.max(0, (x - 0.6) / 0.4)));
+    c[i] = from + (to - from) * s + over;
+  }
+  c[n - 1] = to;
+  return c;
+}
+
+export function leadNote(midi, t, vel, legato = false) {
+  if (!useSamples() || !isReady(BAND.lead)) return null;
+  // hammer-on / pull-off: bez úderu trsátka (začátek vzorku se přeskočí)
+  const v = playNote(BAND.lead, midi, t, { vel, dur: null, bus: 'lead', gain: LEAD_GAIN, offset: legato ? 0.015 : 0 });
+  if (!v) return null;
+  const ctx = getCtx();
+  const rate = v.rate;
+  const ratio = (st) => rate * 2 ** (st / 12);
+  const pr = v.src.playbackRate;
+  return {
+    midi,
+    rampPitch(fromSt, toSt, at, glide) {
+      const up = toSt > fromSt;
+      const over = up && glide > 0.05 ? ratio(toSt) * (2 ** (8 / 1200) - 1) : 0;
+      try {
+        pr.setValueCurveAtTime(sCurve(ratio(fromSt), ratio(toSt), 48, over), at, Math.max(0.01, glide));
+      } catch {
+        // křivka se kříží s jinou automatizací – aspoň lineárně
+        pr.setValueAtTime(ratio(fromSt), at);
+        pr.linearRampToValueAtTime(ratio(toSt), at + glide);
+      }
+    },
+    holdPitch(st, at) {
+      pr.setValueAtTime(ratio(st), at);
+    },
+    // vibrato jen nahoru: tón kmitá mezi sebou a +hloubkou, 5–6,5 Hz, náběh ~0,2 s
+    vibrato(from, to, depthSt = 0.3) {
+      if (to <= from + 0.05) return;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 5.2 + Math.random() * 1.2;
+      const amp = rate * (2 ** (depthSt / 12) - 1) / 2;
+      const depth = ctx.createGain();
+      depth.gain.setValueAtTime(0, from);
+      depth.gain.linearRampToValueAtTime(amp, from + 0.2);
+      const offset = ctx.createConstantSource();
+      offset.offset.setValueAtTime(0, from);
+      offset.offset.linearRampToValueAtTime(amp, from + 0.2);
+      lfo.connect(depth).connect(pr);
+      offset.connect(pr);
+      lfo.start(from);
+      offset.start(from);
+      lfo.stop(to);
+      offset.stop(to);
+    },
+    release(at, tau = 0.04) {
+      v.release(at, tau * 3);
+    },
+  };
 }
 
 export function bassNote(m, t, dur, v) {

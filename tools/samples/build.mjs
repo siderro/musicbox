@@ -212,7 +212,50 @@ function guitarSteel() {
   };
 }
 
-const INSTRUMENTS = { 'drums-muldjord': drumsMuldjord, 'bass-swag': bassSwag, 'keys-rhodes': keysRhodes, 'guitar-steel': guitarSteel };
+// Karoryfer Emilyguitar: elektrická Epiphone, flatwound, nahraná přímo (DI) – sólová kytara
+// přes „kombo“ v engine.js. Názvy souborů v běžné notaci (a3 = MIDI 57), 4 vrstvy × 3 střídání.
+const NOTE_PC = { c: 0, db: 1, d: 2, eb: 3, e: 4, f: 5, gb: 6, g: 7, ab: 8, a: 9, bb: 10, b: 11 };
+const noteMidi = (name) => { const m = /^([a-g]b?)(\d)$/.exec(name); return 12 * (Number(m[2]) + 1) + NOTE_PC[m[1]]; };
+
+function guitarEmily() {
+  const base = join(SRC, 'emily');
+  const NAMES = ['e2', 'gb2', 'a2', 'c3', 'eb3', 'gb3', 'a3', 'c4', 'eb4', 'gb4', 'a4', 'c5', 'eb5', 'gb5', 'a5', 'c6', 'd6'];
+  const LAYERS = [['p', 0.25], ['mp', 0.45], ['mf', 0.75], ['f', 1]];
+  const files = [];
+  const notes = NAMES.map((name) => {
+    const root = noteMidi(name);
+    const f0 = wavF0(join(base, 'notes', `${name}_mf_rr1.wav`));
+    const cents = Math.round(1200 * Math.log2(f0 / (440 * 2 ** ((root - 69) / 12))));
+    return {
+      root,
+      // měření se u vysokých tónů může splést o oktávu – pak ladění nechat být
+      tune: Math.abs(cents) < 50 ? -cents : 0,
+      layers: LAYERS.map(([dyn, v]) => ({
+        v,
+        files: [1, 2].map((r) => {
+          const out = `${root}-${dyn}${r}.m4a`;
+          files.push({ src: join(base, 'notes', `${name}_${dyn}_rr${r}.wav`), out, dur: 3.5, fade: 1, ch: 1, kbps: 112 });
+          return out;
+        }),
+      })),
+    };
+  });
+  return {
+    files,
+    license: join(base, 'LICENSE'),
+    map: {
+      type: 'pitched',
+      name: 'Emilyguitar (Karoryfer)',
+      credit: 'D. Smolken, Karoryfer Samples',
+      license: 'CC0 1.0',
+      url: 'https://github.com/sfzinstruments/karoryfer.emilyguitar',
+      release: 0.1,
+      notes,
+    },
+  };
+}
+
+const INSTRUMENTS = { 'drums-muldjord': drumsMuldjord, 'bass-swag': bassSwag, 'keys-rhodes': keysRhodes, 'guitar-steel': guitarSteel, 'guitar-emily': guitarEmily };
 
 // ---------- převod ----------
 function encode({ src, out, dur, fade, ch, kbps }, dir) {

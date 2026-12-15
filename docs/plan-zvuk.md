@@ -1,6 +1,19 @@
 # Plán: zvuk jako živá kapela
 
-Stav: fáze 1–2 hotové (2026-12-15): převod vzorků, sampler, bicí MuldjordKit a basa Swagbass. Basa je ve fázi 2 navíc. Swagbass sedí rozsahem přesně (nejnižší tón A1 = nejnižší tón grooveboxu), FreePats basa měla jen 12 vzorků v jedné vrstvě. Formát AAC .m4a: Chrome ho dekóduje bez posunu nástupu (ověřeno), Safari zbývá ověřit.
+Stav (2026-12-15): hotovo
+- bicí: MuldjordKit, na kterém hrají nahrávky bubeníků z Groove MIDI Dataset (10 grooveů); polka a rock half-time zatím mřížka;
+- basa: Swagbass přes kompresor;
+- akordy grooveboxu: jRhodes3d;
+- kytara v Doprovodu: akustika FSS Steel;
+- sólo: Emilyguitar DI přes kombo, bend jako S-křivka se zákmitem, vibrato jen nahoru, hammer/pull bez úderu trsátka.
+
+Po první verzi (jen vzorky úderů, hra dál z mřížky) uživatel řekl, že rozdíl je malý. Potvrdilo se, že groove dělá hlavně hra, ne zvuk jednotlivého úderu. Proto nahrávky bubeníků.
+
+Zbývá:
+- styly: jiná souprava a kytara podle stylu (metličky pro jazz, crunch pro blues, nylon pro bossa) a basové linky s feelingem;
+- piano;
+- Safari.
+
 
 Původně: Připravil ho tým tří výzkumníků:
 

@@ -77,7 +77,7 @@ export function playLick(lick, resolved, startAt = null) {
       const legato = prev && (prev.ev.t === 'h' || prev.ev.t === 'p');
       voices = ev.notes.map((n) => {
         byString.get(n.s)?.release(t, legato ? 0.004 : 0.012);
-        const v = pluck(n.midi, t, { vel: legato ? 0.5 : 0.85 });
+        const v = pluck(n.midi, t, { vel: legato ? 0.5 : 0.85, legato });
         byString.set(n.s, v);
         return v;
       });
