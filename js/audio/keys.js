@@ -2,6 +2,7 @@
 
 import { getCtx, busInput, registerVoice } from './engine.js';
 import { midiToFreq } from '../theory/notes.js';
+import { keysChord } from './band.js';
 
 function epNote(m, t, dur, v) {
   const ctx = getCtx();
@@ -69,6 +70,8 @@ function padNote(m, t, dur, v) {
 }
 
 export function playChord(midis, t, dur, v = 0.8, sound = 'ep') {
+  // „E-piano“ je vzorkované Rhodes, když je načtené; pad zůstává syntéza
+  if (sound === 'ep' && keysChord(midis, t, dur, v)) return;
   const voice = sound === 'pad' ? padNote : epNote;
   // lehké „rozbrnknutí“ zdola nahoru
   midis.forEach((m, i) => voice(m, t + i * 0.006, dur, v));

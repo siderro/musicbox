@@ -149,7 +149,38 @@ function bassSwag() {
   };
 }
 
-const INSTRUMENTS = { 'drums-muldjord': drumsMuldjord, 'bass-swag': bassSwag };
+// jRhodes3d (Rhodes Mark I Stage 73): plné doznění, 5 vrstev. Vzorky jsou normalizované, vrstvy
+// se liší barvou – _1 je nejtvrdší úder; hlasitost vrstvy proto nese pole gain.
+function keysRhodes() {
+  const base = join(SRC, 'rhodes');
+  const NOTES = [[45, 'A_045__A2'], [50, 'A_050__D3'], [55, 'A_055__G3'], [59, 'A_059__B3'], [62, 'A_062__D4'], [65, 'A_065__F4'], [71, 'A_071__B4'], [76, 'A_076__E5']];
+  const LAYERS = [[5, 0.25, 0.3], [4, 0.45, 0.45], [3, 0.65, 0.62], [2, 0.85, 0.8], [1, 1, 1]];
+  const files = [];
+  const notes = NOTES.map(([root, name]) => ({
+    root,
+    // vysoké tóny nemají všechny vrstvy (B4 a E5 chybí _3)
+    layers: LAYERS.filter(([n]) => existsSync(join(base, `${name}_${n}.flac`))).map(([n, v, gain]) => {
+      const out = `${root}-${n}.m4a`;
+      files.push({ src: join(base, `${name}_${n}.flac`), out, dur: 5, fade: 2, ch: 1, kbps: 96 });
+      return { v, gain, files: [out] };
+    }),
+  }));
+  return {
+    files,
+    license: join(base, 'LICENSE'),
+    map: {
+      type: 'pitched',
+      name: 'jRhodes3d (Rhodes Mark I Stage 73)',
+      credit: 'Jeff Learman, jRhodes3d – https://github.com/sfzinstruments/jlearman.jRhodes3d',
+      license: 'CC-BY 4.0',
+      url: 'https://github.com/sfzinstruments/jlearman.jRhodes3d',
+      release: 0.3,
+      notes,
+    },
+  };
+}
+
+const INSTRUMENTS = { 'drums-muldjord': drumsMuldjord, 'bass-swag': bassSwag, 'keys-rhodes': keysRhodes };
 
 // ---------- převod ----------
 function encode({ src, out, dur, fade, ch, kbps }, dir) {

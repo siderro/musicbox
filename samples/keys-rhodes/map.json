@@ -1,0 +1,316 @@
+{
+ "type": "pitched",
+ "name": "jRhodes3d (Rhodes Mark I Stage 73)",
+ "credit": "Jeff Learman, jRhodes3d – https://github.com/sfzinstruments/jlearman.jRhodes3d",
+ "license": "CC-BY 4.0",
+ "url": "https://github.com/sfzinstruments/jlearman.jRhodes3d",
+ "release": 0.3,
+ "notes": [
+  {
+   "root": 45,
+   "layers": [
+    {
+     "v": 0.25,
+     "gain": 0.3,
+     "files": [
+      "45-5.m4a"
+     ]
+    },
+    {
+     "v": 0.45,
+     "gain": 0.45,
+     "files": [
+      "45-4.m4a"
+     ]
+    },
+    {
+     "v": 0.65,
+     "gain": 0.62,
+     "files": [
+      "45-3.m4a"
+     ]
+    },
+    {
+     "v": 0.85,
+     "gain": 0.8,
+     "files": [
+      "45-2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "gain": 1,
+     "files": [
+      "45-1.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 50,
+   "layers": [
+    {
+     "v": 0.25,
+     "gain": 0.3,
+     "files": [
+      "50-5.m4a"
+     ]
+    },
+    {
+     "v": 0.45,
+     "gain": 0.45,
+     "files": [
+      "50-4.m4a"
+     ]
+    },
+    {
+     "v": 0.65,
+     "gain": 0.62,
+     "files": [
+      "50-3.m4a"
+     ]
+    },
+    {
+     "v": 0.85,
+     "gain": 0.8,
+     "files": [
+      "50-2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "gain": 1,
+     "files": [
+      "50-1.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 55,
+   "layers": [
+    {
+     "v": 0.25,
+     "gain": 0.3,
+     "files": [
+      "55-5.m4a"
+     ]
+    },
+    {
+     "v": 0.45,
+     "gain": 0.45,
+     "files": [
+      "55-4.m4a"
+     ]
+    },
+    {
+     "v": 0.65,
+     "gain": 0.62,
+     "files": [
+      "55-3.m4a"
+     ]
+    },
+    {
+     "v": 0.85,
+     "gain": 0.8,
+     "files": [
+      "55-2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "gain": 1,
+     "files": [
+      "55-1.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 59,
+   "layers": [
+    {
+     "v": 0.25,
+     "gain": 0.3,
+     "files": [
+      "59-5.m4a"
+     ]
+    },
+    {
+     "v": 0.45,
+     "gain": 0.45,
+     "files": [
+      "59-4.m4a"
+     ]
+    },
+    {
+     "v": 0.65,
+     "gain": 0.62,
+     "files": [
+      "59-3.m4a"
+     ]
+    },
+    {
+     "v": 0.85,
+     "gain": 0.8,
+     "files": [
+      "59-2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "gain": 1,
+     "files": [
+      "59-1.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 62,
+   "layers": [
+    {
+     "v": 0.25,
+     "gain": 0.3,
+     "files": [
+      "62-5.m4a"
+     ]
+    },
+    {
+     "v": 0.45,
+     "gain": 0.45,
+     "files": [
+      "62-4.m4a"
+     ]
+    },
+    {
+     "v": 0.65,
+     "gain": 0.62,
+     "files": [
+      "62-3.m4a"
+     ]
+    },
+    {
+     "v": 0.85,
+     "gain": 0.8,
+     "files": [
+      "62-2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "gain": 1,
+     "files": [
+      "62-1.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 65,
+   "layers": [
+    {
+     "v": 0.25,
+     "gain": 0.3,
+     "files": [
+      "65-5.m4a"
+     ]
+    },
+    {
+     "v": 0.45,
+     "gain": 0.45,
+     "files": [
+      "65-4.m4a"
+     ]
+    },
+    {
+     "v": 0.65,
+     "gain": 0.62,
+     "files": [
+      "65-3.m4a"
+     ]
+    },
+    {
+     "v": 0.85,
+     "gain": 0.8,
+     "files": [
+      "65-2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "gain": 1,
+     "files": [
+      "65-1.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 71,
+   "layers": [
+    {
+     "v": 0.25,
+     "gain": 0.3,
+     "files": [
+      "71-5.m4a"
+     ]
+    },
+    {
+     "v": 0.45,
+     "gain": 0.45,
+     "files": [
+      "71-4.m4a"
+     ]
+    },
+    {
+     "v": 0.85,
+     "gain": 0.8,
+     "files": [
+      "71-2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "gain": 1,
+     "files": [
+      "71-1.m4a"
+     ]
+    }
+   ]
+  },
+  {
+   "root": 76,
+   "layers": [
+    {
+     "v": 0.25,
+     "gain": 0.3,
+     "files": [
+      "76-5.m4a"
+     ]
+    },
+    {
+     "v": 0.45,
+     "gain": 0.45,
+     "files": [
+      "76-4.m4a"
+     ]
+    },
+    {
+     "v": 0.85,
+     "gain": 0.8,
+     "files": [
+      "76-2.m4a"
+     ]
+    },
+    {
+     "v": 1,
+     "gain": 1,
+     "files": [
+      "76-1.m4a"
+     ]
+    }
+   ]
+  }
+ ]
+}

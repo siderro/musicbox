@@ -21,6 +21,16 @@ done; done; done
 curl -sL -o $SRC/swag/LICENSE https://raw.githubusercontent.com/sfzinstruments/karoryfer.swagbass/master/LICENSE
 ```
 
+## Rhodes (jRhodes3d, CC-BY 4.0, ~14 MB)
+
+```sh
+mkdir -p $SRC/rhodes
+for n in A_045__A2 A_050__D3 A_055__G3 A_059__B3 A_062__D4 A_065__F4 A_071__B4 A_076__E5; do for v in 1 2 3 4 5; do
+  curl -sfL -o $SRC/rhodes/${n}_$v.flac https://raw.githubusercontent.com/sfzinstruments/jlearman.jRhodes3d/master/jRhodes3d-mono/${n}_$v.flac || true
+done; done   # B4 a E5 nemají vrstvu 3
+curl -sL -o $SRC/rhodes/LICENSE https://raw.githubusercontent.com/sfzinstruments/jlearman.jRhodes3d/master/LICENSE
+```
+
 ## Hra bubeníků (Groove MIDI Dataset, CC-BY 4.0, 3 MB)
 
 ```sh

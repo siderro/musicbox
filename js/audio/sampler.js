@@ -1,6 +1,7 @@
 // Přehrávač vzorků. Nástroj = složka samples/<id>/ s map.json (z tools/samples/build.mjs):
 //   kit:     { voices: { kick: [{ v, files }], … } } – vrstvy podle síly úderu, ve vrstvě střídání
-//   pitched: { notes: [{ root, tune, layers: [{ v, files }] }] } – tón se dopočítá z nejbližšího kořene
+//   pitched: { notes: [{ root, tune, layers: [{ v, gain?, files }] }] } – tón se dopočítá z nejbližšího kořene
+//   (gain u vrstvy: když jsou vzorky normalizované a vrstvy se liší jen barvou)
 // Každý tón = vlastní AudioBufferSourceNode → obálka → sběrnice. Výška přes playbackRate,
 // takže jde plánovat i bend a vibrato (setValueCurveAtTime) na přesný čas AudioContextu.
 //
@@ -69,7 +70,7 @@ function pickFile(key, layer) {
 }
 
 // Ve vrstvě je vzorek nahraný s nějakou silou; drobné rozdíly v síle dorovná hlasitost.
-const layerGain = (vel, layer) => Math.min(1, (vel / layer.v) ** 0.8);
+const layerGain = (vel, layer) => (layer.gain ?? 1) * Math.min(1, (vel / layer.v) ** 0.8);
 
 // ---------- přehrání ----------
 const chokeGroups = new Map(); // skupina → poslední znějící hlas (otevřený hi-hat)
