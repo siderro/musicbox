@@ -18,10 +18,10 @@ import { renderTab } from '../fretboard/render-tab.js';
 import { handWindow } from '../teaching/fingering.js';
 import { changeTargets } from '../teaching/plan.js';
 import { applicableApproaches, resolveApproach, switchAhead, chordInterval, chordView, fillTokens } from '../teaching/approach.js';
-import { onTransport, isRunning, current } from '../audio/transport.js';
+import { onTransport, isRunning } from '../audio/transport.js';
 import { licksFor, startOptions, realizeLick } from '../teaching/lick-plan.js';
-import { playLick } from '../programs/lick-player.js';
 import { getCtx } from '../audio/engine.js';
+import { setLick, lickBars, lickStart, chordRun, cover } from '../programs/playback.js';
 import { createKeyStrip, createNowNext } from './key-strip.js';
 import { degreeLabel } from '../theory/chords.js';
 
@@ -48,18 +48,15 @@ export function createSoloPanel(root, { groove }) {
   const wikiBox = h('aside', { class: 'wiki', 'aria-label': T.wikiTitle });
   const cycleBox = h('div', { class: 'cycle-licks' });
 
-  // dok s lickem pod pruhy: tabulatura, kde lick zazní, přehrávání
+  // dok s lickem pod pruhy: tabulatura a kde lick zazní; přehrává se z pruhu dole (play-dock)
   const tabBox = h('div', { class: 'tab-scroll' });
-  const lickBtn = h('button', { type: 'button', class: 'play-lick', onclick: () => toggleLick() });
-  // lick i s groovem jedním klikem, bez scrollování nahoru k přehrávání
-  const lickGrooveBtn = h('button', { type: 'button', class: 'play-lick', onclick: () => playWithGroove() }, '▶ ', T.playLickGroove);
   const lickTitle = h('b', { class: 'lick-title' });
   const lickWhere = h('span', { class: 'lick-where' });
   const lickShifts = h('span', { class: 'lick-shifts' });
   const lickTip = h('p', { class: 'lick-tip' });
   const lickClose = h('button', { type: 'button', class: 'lick-close', title: T.closeLick, onclick: () => closeLick() }, '×');
   const lickArea = h('section', { class: 'lick-dock', hidden: true },
-    h('div', { class: 'lick-head' }, lickBtn, lickGrooveBtn, lickTitle, lickWhere, lickShifts, lickClose), lickTip, tabBox);
+    h('div', { class: 'lick-head' }, lickTitle, lickWhere, lickShifts, lickClose), lickTip, tabBox);
 
   // orientace nahoře: tónina se stupni, pod mapou TEĎ → DALŠÍ se spojením akordů
   const keyStrip = createKeyStrip();
@@ -92,7 +89,7 @@ export function createSoloPanel(root, { groove }) {
   let cur = 0; // aktuální segment
   let beatInSeg = 0;
   let ahead = null;
-  let lick = null; // { id, lane, shift, def, plan, tab, playback, raf, at }
+  let lick = null; // { id, lane, shift, def, plan, tab, playback, raf }
   let songKey = '';
 
   const st = () => store.get();
@@ -127,6 +124,7 @@ export function createSoloPanel(root, { groove }) {
     drawHint();
     drawCycleLicks();
     drawWiki();
+    replanLick();
   }
 
   // ---------- lišta přístupů ----------
@@ -171,7 +169,7 @@ export function createSoloPanel(root, { groove }) {
       return h('button', {
         type: 'button', class: `map-cell${i === cur ? ' is-current' : ''}`, style: `--lane:${lane.color}`,
         // za běhu skočí groove na takt, jinak se jen ukáže
-        onclick: () => (isRunning('groove') ? groove.jumpTo(sg.bar) : store.set({ viewBar: sg.bar })),
+        onclick: () => actionsRef.goToBar(sg.bar),
       },
       h('b', {}, sg.seg ? '' : h('small', { class: 'map-bar' }, sg.bar + 1), sg.chord.symbol),
       h('span', {}, src.label.split(' ')[0]),
@@ -293,23 +291,8 @@ export function createSoloPanel(root, { groove }) {
   }
 
   // ---------- licky: každý patří k pruhu a hraje se přes jeho akord ----------
-  const actionsRef = { silence: () => {}, playGroove: () => {} };
-  let lickAfterStart = false; // spustit lick, jakmile groove dojede odpočet
-
-  function playWithGroove() {
-    if (!lick) return;
-    if (lick.playback || isRunning('groove')) {
-      toggleLick();
-      return;
-    }
-    lickAfterStart = true;
-    actionsRef.playGroove();
-    drawLickGrooveBtn();
-  }
-
-  function drawLickGrooveBtn() {
-    lickGrooveBtn.hidden = isRunning('groove') && !lickAfterStart;
-  }
+  // Lick se jen vybírá; kdy zazní, řídí přehrávač (zapnutý „Lick“ v pruhu dole, smyčka).
+  const actionsRef = { play: () => {}, goToBar: () => {} };
 
   function lickChip(id, lane) {
     const def = LICKS[id];
@@ -330,6 +313,7 @@ export function createSoloPanel(root, { groove }) {
     root.querySelectorAll('.lick-chip').forEach((b) => {
       const on = lick && b.dataset.lick === lick.id && b.dataset.lane === String(lick.lane);
       b.classList.toggle('is-on', !!on);
+      b.classList.toggle('is-muted', !!(on && !st().lickOn));
       b.classList.toggle('is-playing', !!(on && lick.playback));
     });
   }
@@ -342,26 +326,45 @@ export function createSoloPanel(root, { groove }) {
     return { ...resolved, events: resolved.events.map((e) => ({ ...e, notes: e.notes.map((n) => ({ ...n, f: n.f + by, midi: n.midi + by })) })) };
   }
 
-  // Kde lick zazní: nejbližší vhodný akord (přes běžící groove podle času, jinak od zobrazeného taktu).
+  // Kde lick zazní. Smyčka na takt/akord: místo, které se se smyčkou nejvíc kryje;
+  // jinak nejbližší vhodný akord od zobrazeného (hraného) taktu. Místo pak drží, dokud se lick nezmění.
   function planLick() {
     const opts = startOptions(lick.id, res, lick.lane, cur);
     if (!opts.length) return null;
     const bpb = analysis.beatsPerBar;
-    const groove = isRunning('groove') ? current() : null;
-    let pick = { ...opts[0], at: null };
-    if (groove?.timeOf) {
-      let best = null;
-      for (const o of opts) {
-        const P = analysis.segments[o.seg].start + o.offset;
-        const barAbs = Math.floor(P / bpb);
-        const { t } = groove.timeOf(((barAbs % song.bars.length) + song.bars.length) % song.bars.length, P - barAbs * bpb);
-        if (!best || t < best.at) best = { ...o, at: t };
-      }
-      pick = best;
+    const L = song.bars.length;
+    const where = (o) => {
+      const P = analysis.segments[o.seg].start + o.offset;
+      return { ...o, P, bars: lickBars(P, 0, bpb, L) };
+    };
+    let pick = where(opts[0]);
+    const { kind, at } = st().loop;
+    if (kind === 'bar' || kind === 'chord') {
+      const anchor = kind === 'bar' ? { from: at, len: 1 } : chordRun(song.bars, at);
+      pick = opts.map(where).reduce((a, b) => (cover(anchor, b.bars, L).len < cover(anchor, a.bars, L).len ? b : a));
     }
     const win = handWindow(st().posCenter ?? 6.5);
     const r = realizeLick(lick.id, res, lick.lane, pick.seg, win);
-    return { ...r, ...shifted(r, lick.shift), at: pick.at };
+    return { ...r, ...shifted(r, lick.shift), P: pick.P };
+  }
+
+  // vybraný lick → přehrávač (programs/playback.js)
+  function publishLick() {
+    if (!lick?.plan) {
+      setLick(null);
+      return;
+    }
+    const bpb = analysis.beatsPerBar;
+    const L = song.bars.length;
+    const { P, beats } = lick.plan;
+    setLick({ id: lick.id, def: lick.def, plan: lick.plan, P, ...lickStart(P, bpb, L), bars: lickBars(P, beats, bpb, L) });
+  }
+
+  function replanLick() {
+    if (!lick) return;
+    lick.plan = planLick();
+    if (lick.plan) renderLick();
+    publishLick();
   }
 
   function renderLick() {
@@ -379,10 +382,7 @@ export function createSoloPanel(root, { groove }) {
     lick.tab = renderTab(tabBox, plan, { beatsPerBar: bpb, startBeat: ((P % bpb) + bpb) % bpb, marks });
     const from = segs[plan.startSeg].chord.symbol;
     const land = plan.landSeg != null ? ` → ${segs[plan.landSeg].chord.symbol}` : '';
-    const running = isRunning('groove');
-    lickWhere.textContent = lick.lane === 'cycle'
-      ? (running ? T.lickCycle : T.lickCycleAlone)
-      : (running ? T.lickOver : T.lickAlone)(`${from}${land}`, segs[plan.startSeg].bar + 1);
+    lickWhere.textContent = lick.lane === 'cycle' ? T.lickCycle : T.lickOver(`${from}${land}`, segs[plan.startSeg].bar + 1);
   }
 
   function stopLickPlayhead() {
@@ -391,25 +391,26 @@ export function createSoloPanel(root, { groove }) {
     lick.playback = null;
     lick.tab?.setPlayhead(null);
     lanes.forEach((v) => v.fb.pulse(null));
-    lickBtn.replaceChildren('▶ ', T.playLick);
     markChips();
   }
 
+  // P / klik na otevřený lick: lick zapnout / ztlumit (kapela hraje dál)
   function toggleLick() {
     if (!lick) return;
-    if (lick.playback) {
-      actionsRef.silence();
-      stopLickPlayhead();
-      return;
-    }
-    lick.plan = planLick();
-    if (!lick.plan) return;
-    renderLick();
-    lick.playback = playLick(lick.def, lick.plan, lick.plan.at);
-    lickBtn.replaceChildren('■ ', T.stopLick);
+    const on = !st().lickOn;
+    store.set({ lickOn: on });
+    if (on && !isRunning('groove')) actionsRef.play();
+  }
+
+  // přehrávač právě spustil lick: běžící značka v tabulatuře a tón v pruhu
+  function followLick(playback) {
+    if (!lick?.plan) return;
+    cancelAnimationFrame(lick.raf);
+    lick.playback = playback;
     markChips();
     let lastEv = null;
     const frame = () => {
+      if (!lick?.playback) return;
       const ctx = getCtx();
       const t = ctx.currentTime - (ctx.outputLatency || 0);
       const beat = (t - lick.playback.start) / lick.playback.beatDur;
@@ -448,14 +449,19 @@ export function createSoloPanel(root, { groove }) {
     lickArea.hidden = false;
     lickArea.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     lickArea.style.setProperty('--lane', lane === 'cycle' ? 'var(--text)' : res.lanes[lane].color);
-    toggleLick();
+    replanLick();
+    // vybrat lick = chci ho slyšet: zapnout a případně spustit
+    store.set({ lickOn: true });
+    if (!isRunning('groove')) actionsRef.play();
+    markChips();
   }
 
   function closeLick() {
     if (!lick) return;
-    if (lick.playback) actionsRef.silence();
     stopLickPlayhead();
     lick = null;
+    setLick(null);
+    store.set({ lickOn: false });
     lickArea.hidden = true;
     markChips();
   }
@@ -559,16 +565,10 @@ export function createSoloPanel(root, { groove }) {
   onTransport((e) => {
     if (e.program && e.program !== 'groove') return;
     if (!res) return;
-    if (e.type === 'start' || e.type === 'stop') drawLickGrooveBtn();
-    if (e.type === 'stop') lickAfterStart = false;
-    if (e.type === 'chord') {
+    if (e.type === 'lick') {
+      if (lick?.id === e.data.id) followLick(e.data);
+    } else if (e.type === 'chord') {
       setSegment(analysis.byBar[e.data.bar]?.[e.data.seg] ?? cur);
-      // první takt po odpočtu: lick si najde nejbližší svůj akord
-      if (lickAfterStart) {
-        lickAfterStart = false;
-        drawLickGrooveBtn();
-        if (lick && !lick.playback) toggleLick();
-      }
     } else if (e.type === 'beat') {
       // aktuální takt bereme z dob – opakovaný akord (Am Am) chord událost nepošle znovu
       const segs = analysis.byBar[e.data.bar];
@@ -578,7 +578,7 @@ export function createSoloPanel(root, { groove }) {
       setSegment(segs[seg]);
       beatInSeg = e.data.beat - seg * segBeats;
       drawOrient();
-      const next = st().freeze ? null : switchAhead(res, cur, beatInSeg);
+      const next = groove.holds() && beatInSeg >= 0 && cur === analysis.byBar[e.data.bar].at(-1) ? null : switchAhead(res, cur, beatInSeg);
       const laneChanged = (next?.nextLane ?? -1) !== (ahead?.nextLane ?? -1);
       const changed = laneChanged || (next?.left ?? 0) !== (ahead?.left ?? 0);
       ahead = next;
@@ -588,12 +588,19 @@ export function createSoloPanel(root, { groove }) {
         drawHint();
       }
     } else if (e.type === 'stop') {
+      stopLickPlayhead();
       rebuild();
     }
   });
 
   store.subscribe((s, changed) => {
     if (changed.includes('soloGuitar')) markCompSwitch();
+    if (changed.includes('lickOn') && !s.lickOn) {
+      groove.stopLick();
+      stopLickPlayhead();
+    }
+    if (changed.includes('loop')) replanLick();
+    if (changed.some((k) => ['lickOn', 'loop'].includes(k))) markChips();
     if (changed.some((k) => ['progression', 'key', 'approachByProgression', 'groove'].includes(k))) {
       rebuild();
       return;
@@ -604,6 +611,7 @@ export function createSoloPanel(root, { groove }) {
       drawLanes();
       drawHint();
     }
+    if (changed.includes('posCenter')) replanLick();
     if (changed.some((k) => ['posCenter', 'labelMode'].includes(k))) {
       drawLanes();
       drawHint();
@@ -622,11 +630,8 @@ export function createSoloPanel(root, { groove }) {
     cycleApproach,
     toggleLick,
     stopLick: stopLickPlayhead,
-    setSilence(fn) {
-      actionsRef.silence = fn;
-    },
-    setPlayGroove(fn) {
-      actionsRef.playGroove = fn;
+    setActions(a) {
+      Object.assign(actionsRef, a);
     },
     isLickSelected: () => !!lick,
     closeLick,

@@ -51,7 +51,7 @@ Sólování i Doprovod začínají stejně (`js/ui/key-strip.js`, teorie v `js/t
   - Licky „přes změnu“ začnou tak, aby za taktovou čárou dopadly na tón dalšího akordu. Příklad v C: přes G7 se točíš kolem F a na C sjedeš na E.
   - Tlačítka „Celé kolo“ zahrají linku přes všechny akordy od příštího taktu, například melodii z tercií nebo linku vodicích tónů.
   - Pod pruhy je tabulatura s akordy nad sebou. Při hraní blikají tóny v pruhu, přes jehož akord zrovna zní.
-  - Klávesa **P** lick přehraje nebo zastaví.
+  - Klik na lick ho vybere a pustí (když nic nehraje, spustí se i kapela). Klávesa **P** ho ztlumí nebo zase zapne.
 - **Wiki** je vpravo (klávesa **W**). Obsahuje:
   - rozbor kolečka;
   - přístupy s vysvětlením a cvičeními;
@@ -72,7 +72,17 @@ Sólování i Doprovod začínají stejně (`js/ui/key-strip.js`, teorie v `js/t
 - **Wiki** (W): hmaty v kolečku, u každé sazby proč funguje a cvičení, u rytmů rada a doporučený groove. U shell chords odkaz do Sólování na „Linku vodicích tónů“ – horní hlasy shellů jsou tytéž tóny 3 a 7.
 - **Doprovod kytarou v Sólování**: v hlavičce Sólování přepínač *Doprovod: klávesy / kytara*. Kytara pak hraje sazbu a rytmus vybrané pro kolečko v Doprovodu. Hlasitost kytary řídí posuvník *Akordy* v nabídce *mix* nahoře.
 
-## Ovládání
+## Přehrávání: pruh dole
+
+Všechno přehrávání je v jednom pruhu dole, který je vidět pořád, i když jsi odscrollovaný u licků. Odpovídá na tři otázky:
+
+- **▶ / ■**: spustit, zastavit. ■ (i Esc) zastaví vždycky všechno.
+- **Hraje**: vypínače **Kapela** (bicí, basa, akordy) a **Lick** (vybraný lick, jen v Sólování). Jde zapnout jedno, druhé nebo obojí. Samotný lick hraje s tichým pulsem.
+- **Opakovat**: **Celé kolečko**, **Takt** (hraný takt), **Akord** (všechny takty, kde stojí hraný akord) nebo **Lick** (takty, přes které vede lick, i s předtaktím). Když hraje lick a smyčka je na takt nebo akord, roztáhne se, aby se lick vešel.
+
+Pod tím je malá mapa kolečka se smyčkou (klik = skok na takt; smyčka na takt/akord se přesune s ním) a věta, co se po ▶ stane, například „Hraje kapela + lick … · dokola takty 5–6 (E7 → Am)“. Všechno jde přepínat za chodu: změna platí od dalšího taktu a hudba se nezastaví. Lick zazní v každém kole smyčky na svém místě. Tempo a odpočet jsou taky v pruhu.
+
+## Klávesy
 
 | Klávesa | Akce |
 |---|---|
@@ -80,13 +90,15 @@ Sólování i Doprovod začínají stejně (`js/ui/key-strip.js`, teorie v `js/t
 | Esc | zastavit vše |
 | A / Shift+A | další / předchozí přístup (v Doprovodu sazba) |
 | R / Shift+R | další / předchozí rytmus (Doprovod) |
-| P | přehrát / zastavit lick |
+| K | kapela zapnout / vypnout |
+| P | lick zapnout / ztlumit |
+| F | smyčka na hraný takt / zpět celé kolečko |
+| O | další volba smyčky (kolečko → takt → akord → lick) |
 | W | wiki ke kolečku |
 | ← → | posunout okno ruky (ve všech pruzích) |
 | L | popisky: intervaly k akordu / tóny / intervaly ke zdroji |
 | ↑ ↓ | tempo ±1 (se Shiftem ±5) |
 | [ ] | tónina o půltón dolů / nahoru |
-| F | držet aktuální akord (cvičení nad jedním akordem) |
 | T | tap tempo |
 | 1 2 3 4 | záložky Sólování / Doprovod / Ladička / Metronom |
 

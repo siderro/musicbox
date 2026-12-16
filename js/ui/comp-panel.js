@@ -35,7 +35,7 @@ const TAB_LEFT = 48;
 // popisky dob v mřížce: 1 & 2 & / 1 e & a / 1 t l
 const SUB = { 2: ['', '&'], 3: ['', 't', 'l'], 4: ['', 'e', '&', 'a'] };
 
-export function createCompPanel(root, { groove }) {
+export function createCompPanel(root, { groove, actions }) {
   const wikiBtn = h('button', { type: 'button', class: 'wiki-toggle', onclick: () => store.set({ wikiOpen: !store.get().wikiOpen }) });
   const labelBtn = h('button', { type: 'button', class: 'ctl', onclick: () => cycleLabels() });
 
@@ -204,7 +204,7 @@ export function createCompPanel(root, { groove }) {
       const sh = shapes()[i];
       return h('button', {
         type: 'button', class: 'cmap-cell', dataset: { i: String(i) },
-        onclick: () => (isRunning('groove') ? groove.jumpTo(sg.bar) : store.set({ viewBar: sg.bar })),
+        onclick: () => actions.goToBar(sg.bar),
       },
       h('span', { class: 'cmap-head' }, h('small', { class: 'cmap-bar' }, sg.seg ? '' : sg.bar + 1), h('b', {}, shortName(sh)), h('em', { class: 'cmap-badge' })),
       h('span', { class: 'cmap-fn', title: T.fnLong[sg.fn.fn] }, degreeLabel(sg.chord.degree), ' · ', T.fn[sg.fn.fn]),
@@ -447,7 +447,7 @@ export function createCompPanel(root, { groove }) {
       setSegment(segs[seg]);
       beatInSeg = e.data.beat - seg * segBeats;
       drawOrient();
-      const next = st().freeze ? null : changeAhead(analysis, shapes(), cur, beatInSeg);
+      const next = groove.holds() && cur === analysis.byBar[e.data.bar].at(-1) ? null : changeAhead(analysis, shapes(), cur, beatInSeg);
       if ((next?.next ?? -1) !== (ahead?.next ?? -1) || (next?.left ?? 0) !== (ahead?.left ?? 0)) {
         ahead = next;
         markMap();

@@ -1,0 +1,239 @@
+/* Pruh s přehráváním dole: ▶/■, co hraje, co se opakuje, tempo; pod tím mapa kolečka se smyčkou. */
+
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-top: 1px solid var(--line-strong);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+  font-size: var(--small);
+}
+
+/* obsah nesmí zajet pod pruh */
+.app {
+  padding-bottom: 96px;
+}
+
+.app[data-tab='tuner'] .dock,
+.app[data-tab='metro'] .dock {
+  display: none;
+}
+
+.app[data-tab='tuner'],
+.app[data-tab='metro'] {
+  padding-bottom: 0;
+}
+
+.dock-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  padding: 7px 24px 0;
+}
+
+.dock-row-map {
+  gap: 6px 16px;
+  padding-bottom: 8px;
+}
+
+.dock-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dock-label {
+  color: var(--muted);
+}
+
+.dock-play {
+  min-width: 108px;
+  padding: 4px 12px;
+  border: 1px solid var(--text);
+  border-radius: 4px;
+  background: var(--bg);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.dock-play[aria-pressed='true'] {
+  background: var(--invert-bg);
+  color: var(--invert-text);
+}
+
+.dock-btn {
+  padding: 1px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--bg);
+  line-height: 1.4;
+}
+
+.dock-btn:hover,
+.dock-toggle:hover:not(:disabled),
+.dock-seg:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+/* vypínače: zapnuto = plné, vypnuto = přeškrtnuté a šedé */
+.dock-toggle {
+  max-width: 260px;
+  overflow: hidden;
+  padding: 2px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-toggle[aria-pressed='true'] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--invert-text);
+  font-weight: 600;
+}
+
+.dock-toggle.is-lick[aria-pressed='true'] {
+  border-color: var(--lane-2);
+  background: var(--lane-2);
+}
+
+.dock-toggle:disabled {
+  border-style: dashed;
+  cursor: default;
+}
+
+/* smyčka: jedna volba ze čtyř */
+.dock-segs {
+  display: inline-flex;
+}
+
+.dock-seg {
+  padding: 2px 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+
+.dock-seg + .dock-seg {
+  margin-left: -1px;
+}
+
+.dock-seg:first-child {
+  border-radius: 3px 0 0 3px;
+}
+
+.dock-seg:last-child,
+.dock-seg:nth-last-child(2):has(+ [hidden]) {
+  border-radius: 0 3px 3px 0;
+}
+
+.dock-seg[aria-pressed='true'] {
+  position: relative;
+  border-color: var(--text);
+  background: var(--tint);
+  font-weight: 700;
+}
+
+.dock-seg:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.dock-tempo-num {
+  min-width: 2.2em;
+  font: 700 14px var(--font-mono);
+  text-align: right;
+}
+
+.dock-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+}
+
+.dock-check input {
+  margin: 0;
+}
+
+/* ---------- mapa kolečka se smyčkou ---------- */
+.dock-map {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr));
+  flex: 1 1 480px;
+  max-width: 760px;
+}
+
+.dock-cell {
+  overflow: hidden;
+  padding: 2px 5px;
+  border: 0;
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-shadow: inset -1px 0 0 var(--line);
+}
+
+.dock-cell small {
+  margin-right: 4px;
+  color: var(--faint);
+  font: 10px var(--font-mono);
+}
+
+.dock-cell:hover {
+  background: var(--tint);
+}
+
+/* smyčka = závorka nad a pod takty */
+.dock-cell.is-loop {
+  border-top-color: var(--text);
+  border-bottom-color: var(--text);
+  background: var(--tint);
+}
+
+.dock-cell.is-first {
+  box-shadow: inset 3px 0 0 var(--text), inset -1px 0 0 var(--line);
+}
+
+.dock-cell.is-last {
+  box-shadow: inset -3px 0 0 var(--text);
+}
+
+.dock-cell.is-first.is-last {
+  box-shadow: inset 3px 0 0 var(--text), inset -3px 0 0 var(--text);
+}
+
+.dock-cell.is-now {
+  background: var(--invert-bg);
+  color: var(--invert-text);
+}
+
+.dock-cell.is-now small {
+  color: var(--invert-text);
+}
+
+.dock-say {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+@media (max-width: 640px) {
+  .dock-row {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .app {
+    padding-bottom: 170px;
+  }
+}

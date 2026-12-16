@@ -138,6 +138,12 @@ kbd {
   text-decoration: none;
 }
 
+/* vybraný lick, ale ztlumený (Lick v pruhu dole vypnutý) */
+.lick-chip.is-on.is-muted {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
 /* obtížnost: • začátečník, •• mírně pokročilý, ••• pokročilý */
 .lvl {
   font-style: normal;

@@ -1,8 +1,11 @@
-// Groovebox jako program pro transport: bicí + akordy + basa podle kolečka a grooveu.
-// Změny tóniny, kolečka a grooveu se načtou vždy na začátku taktu.
+// Groovebox jako program pro transport: bicí + akordy + basa podle kolečka a grooveu, k tomu lick.
+// Změny tóniny, kolečka, grooveu i smyčky se načtou vždy na začátku taktu, takže se dá
+// přepínat za chodu a hudba se nezastaví. Co hraje a co se opakuje: programs/playback.js.
 
 import { store } from '../state/store.js';
-import { buildSong, grooveFor, nextChordAfter } from './song.js';
+import { buildSong, grooveFor } from './song.js';
+import { resolveLoop, nextBar, inLoop, getLick } from './playback.js';
+import { playLick } from './lick-player.js';
 import { splitSteps, splitTokens } from '../data/validate.js';
 import { voiceChord, bassRoot } from '../theory/voicing.js';
 import { parseInterval } from '../theory/intervals.js';
@@ -68,6 +71,11 @@ export function createGrooveProgram() {
   let segEvents = [];
   let barCount = 0;
   let guitarBar = true;
+  let lickNow = null; // právě znějící lick (kvůli ztlumení za chodu)
+
+  // lick hraje jen v Sólování a jen když je zapnutý
+  const lickOn = (st) => (st.tab === 'solo' && st.lickOn ? getLick() : null);
+  const loopFor = (st, bars) => resolveLoop(st.loop, bars, lickOn(st)?.bars ?? null, { band: st.band });
 
   function load() {
     const st = store.get();
@@ -85,6 +93,9 @@ export function createGrooveProgram() {
       bass: g.bass ? splitTokens(g.bass) : [],
       sound: st.chordSound,
       humanize: st.humanize,
+      band: st.band,
+      lick: lickOn(st),
+      loop: loopFor(st, song.bars),
     };
     // bubeník z nahrávky, když je k tomuto grooveu a souprava je připravená; jinak mřížka
     const gid = Object.keys(GROOVES).find((k) => GROOVES[k] === g);
@@ -108,7 +119,7 @@ export function createGrooveProgram() {
 
     reset() {
       load();
-      bar = Math.min(store.get().viewBar, s.bars.length - 1);
+      bar = s.loop ? s.loop.from : Math.min(store.get().viewBar, s.bars.length - 1);
       stepInBar = 0;
       grooveBar = 0;
       countInLeft = store.get().countIn ? (s.beats < 3 ? 2 : 1) : 0;
@@ -119,6 +130,31 @@ export function createGrooveProgram() {
       wasCall = callMode();
       segEvents = [];
       barCount = 0;
+      lickNow = null;
+    },
+
+    onStop() {
+      lickNow = null;
+    },
+
+    // ztlumí znějící lick, kapela hraje dál
+    stopLick() {
+      lickNow?.stop();
+      lickNow = null;
+    },
+
+    // takt, který právě začal znít (ne ten, co se plánuje dopředu)
+    get playingBar() {
+      return countInLeft > 0 ? bar : curBar;
+    },
+
+    get loop() {
+      return s?.loop ?? null;
+    },
+
+    // jde po tomto taktu kolečko jinam než na další takt (smyčka)?
+    holds() {
+      return !!s && nextBar(bar, s.loop, s.bars.length) !== (bar + 1) % s.bars.length;
     },
 
     jumpTo(i) {
@@ -158,13 +194,15 @@ export function createGrooveProgram() {
           crStep = 0;
         }
         bar %= s.bars.length;
+        // smyčka se přepnula jinam → hned od jejího začátku (na hranici taktu)
+        if (s.loop && !inLoop(bar, s.loop, s.bars.length) && countInLeft === 0) bar = s.loop.from;
         barStart = time;
         curBar = countInLeft > 0 ? (bar - 1 + s.bars.length) % s.bars.length : bar;
-        if (callMode() && !wasCall) {
+        if (callMode() && !wasCall && !s.loop) {
           crChunk = bar;
           crStep = 0;
         }
-        wasCall = callMode();
+        wasCall = callMode() && !s.loop;
         if (countInLeft === 0) {
           guitarBar = guitar ? guitarPlays(guitar.mode, barCount) : false;
           if (guitar) emit(time, 'comp', { bar, play: guitarBar, mode: guitar.mode, barCount });
@@ -201,23 +239,41 @@ export function createGrooveProgram() {
           const idx = guitar.analysis.byBar[bar]?.[seg] ?? 0;
           const shape = guitar.voiced.shapes[idx];
           // basový přechod jen tam, kde je jisté, který akord přijde (ne při „drž akord“, otázce–odpovědi a skoku)
-          const sure = !store.get().freeze && !wasCall && pendingJump == null;
+          const sure = !wasCall && pendingJump == null && (seg < chords.length - 1 || !program.holds());
           const walkTo = sure ? walkFor(guitar.voiced, guitar.analysis, idx) : null;
           segEvents = segmentEvents(guitar.rhythmId, shape, { meterBeats: s.beats, chordsInBar: chords.length, bar, seg }, { walkTo });
         }
-        emit(time, 'chord', { bar, seg, chord, next: nextChordAfter(s.bars, bar, seg), total: s.bars.length, role, crChunk, crStep });
+        const next = seg + 1 < chords.length ? chords[seg + 1] : s.bars[nextBar(bar, s.loop, s.bars.length)][0];
+        emit(time, 'chord', { bar, seg, chord, next, total: s.bars.length, role, crChunk, crStep });
       }
       if (isBeat) emit(time, 'beat', { beat: stepInBar / s.sp, beats: s.beats, bar, role });
       emit(time, 'tick', { bar, seg, beatInBar: stepInBar / s.sp, beats: s.beats, role });
+
+      if (!muted && s.lick && bar === s.lick.bar) {
+        // lick začne přesně na své době (i uprostřed kroku)
+        const b0 = stepInBar / s.sp;
+        if (s.lick.beat >= b0 - 1e-6 && s.lick.beat < b0 + 1 / s.sp - 1e-6) {
+          const t = time + (s.lick.beat - b0) * stepDur * s.sp;
+          lickNow = playLick(s.lick.def, s.lick.plan, t);
+          emit(t, 'lick', { start: t, beatDur: lickNow.beatDur, beats: lickNow.beats, swing: lickNow.swing, id: s.lick.id });
+        }
+      }
+
+      if (!muted && !s.band && isBeat) {
+        // bez kapely aspoň tichý puls, ať je slyšet, kde lick sedí
+        click(time, stepInBar === 0 ? 0.6 : 0.35, 'click');
+      }
 
       if (!muted) {
         const i = grooveBar * s.stepsPerBar + stepInBar;
         const jitter = () => (s.humanize ? Math.random() * 0.004 : 0);
         const vel = (v) => (s.humanize ? v * (0.95 + Math.random() * 0.1) : v);
 
-        if (s.drummer) {
+        if (!s.band) {
+          // kapela ztlumená
+        } else if (s.drummer) {
           // úsek nahrávky jde s kolečkem (break na konci kolečka); krátké kolečko a „drž akord“ podle počtu taktů
-          const k = s.bars.length >= 8 && !store.get().freeze ? bar : barCount;
+          const k = s.bars.length >= 8 && !s.loop ? bar : barCount;
           const b0 = stepInBar / s.sp;
           const beatDur = stepDur * s.sp;
           const now = getCtx().currentTime;
@@ -234,18 +290,18 @@ export function createGrooveProgram() {
         const c = s.comp[i];
         if (guitar) {
           // okno kroku v dobách segmentu: každá událost právě jednou i při změně tempa uprostřed
-          if (guitarBar) {
+          if (guitarBar && (s.band || store.get().tab === 'comp')) {
             const spb = stepDur * s.sp;
             const b0 = (stepInBar % segLen) / s.sp;
             for (const ev of eventsInBeats(segEvents, b0, b0 + 1 / s.sp)) playEvent(ev, time + (ev.beat - b0) * spb + jitter(), spb);
           }
-        } else if (c && (HITS.test(c) || (c === '-' && chordStart))) {
+        } else if (s.band && c && (HITS.test(c) || (c === '-' && chordStart))) {
           const steps = holdLength(s.comp, i, stepsLeftInChord);
           playChord(voicing, time + jitter(), steps * dur * 0.92, vel(VELOCITY[c] ?? 0.72), s.sound);
         }
 
         const b = s.bass[i];
-        if (b && (/^(R|[b#]?\d+)$/.test(b) || (b === '-' && chordStart))) {
+        if (s.band && b && (/^(R|[b#]?\d+)$/.test(b) || (b === '-' && chordStart))) {
           const token = b === '-' ? 'R' : b;
           const steps = holdLength(s.bass, i, stepsLeftInChord);
           playBass(bassRoot(chord.rootPc) + bassSemis(token, chord), time + jitter(), steps * dur * 0.9, vel(0.8));
@@ -258,8 +314,9 @@ export function createGrooveProgram() {
         stepInBar = 0;
         barCount++;
         grooveBar = (grooveBar + 1) % s.groove.bars;
-        if (store.get().freeze) {
-          // drží se aktuální takt
+        s.loop = loopFor(store.get(), s.bars); // přepnutí smyčky platí hned od dalšího taktu
+        if (s.loop) {
+          bar = nextBar(bar, s.loop, s.bars.length);
         } else if (wasCall) {
           crStep = (crStep + 1) % 4;
           if (crStep === 0) crChunk = (crChunk + 2) % s.bars.length;

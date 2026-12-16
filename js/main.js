@@ -11,6 +11,8 @@ import { silenceAll } from './audio/engine.js';
 import { createGrooveProgram } from './programs/groove-program.js';
 import { createMetronomeProgram } from './programs/metronome-program.js';
 import { createBar } from './ui/bar.js';
+import { createPlayDock } from './ui/play-dock.js';
+import { getLick, LOOP_KINDS } from './programs/playback.js';
 import { createSoloPanel } from './ui/solo-panel.js';
 import { createCompPanel } from './ui/comp-panel.js';
 import { createTunerView } from './ui/tuner-view.js';
@@ -46,16 +48,20 @@ const tabButtons = TABS.map(([id, label], i) => h('button', {
 }, h('kbd', {}, i + 1), label));
 const views = Object.fromEntries(TABS.map(([id]) => [id, h('section', { class: `view view-${id}`, role: 'tabpanel' })]));
 
+const dockEl = h('footer', { class: 'dock', 'aria-label': T.dockLabel });
 const appEl = document.getElementById('app');
-appEl.replaceChildren(barEl, h('main', { class: 'stage' }, Object.values(views)));
+appEl.replaceChildren(barEl, h('main', { class: 'stage' }, Object.values(views)), dockEl);
 
 let solo;
 let tuner;
 
+// Je co hrát? V Sólování bez kapely jen se zapnutým lickem.
+const somethingToPlay = (st) => st.tab !== 'solo' || st.band || (st.lickOn && !!getLick());
+
 const actions = {
   playGroove() {
     tuner?.stop();
-    if (!isRunning('groove')) start(groove);
+    if (!isRunning('groove') && somethingToPlay(store.get())) start(groove);
   },
   playMetronome() {
     tuner?.stop();
@@ -67,7 +73,7 @@ const actions = {
     solo?.stopLick();
   },
   rewind() {
-    if (isRunning('groove')) groove.jumpTo(0);
+    if (isRunning('groove')) groove.jumpTo(groove.loop?.from ?? 0);
     else store.set({ viewBar: 0 });
   },
   toggle() {
@@ -76,13 +82,30 @@ const actions = {
     else if (metroTab) actions.playMetronome();
     else actions.playGroove();
   },
+  // smyčka se kotví k taktu, který právě hraje (nebo je zobrazený)
+  setLoop(kind) {
+    const st = store.get();
+    const at = isRunning('groove') ? groove.playingBar : st.viewBar;
+    store.set({ loop: { kind, at } });
+  },
+  cycleLoop() {
+    const kinds = LOOP_KINDS.filter((k) => k !== 'lick' || (store.get().tab === 'solo' && getLick()));
+    actions.setLoop(kinds[(kinds.indexOf(store.get().loop.kind) + 1) % kinds.length]);
+  },
+  // klik na takt v mapě: skok; smyčka na takt/akord se přesune s ním
+  goToBar(bar) {
+    const st = store.get();
+    if (st.loop.kind === 'bar' || st.loop.kind === 'chord') store.set({ loop: { kind: st.loop.kind, at: bar } });
+    if (isRunning('groove')) groove.jumpTo(bar);
+    else store.set({ viewBar: bar });
+  },
 };
 
-createBar(barEl, { nav: h('nav', { class: 'tabs', role: 'tablist' }, tabButtons), actions });
+createBar(barEl, { nav: h('nav', { class: 'tabs', role: 'tablist' }, tabButtons) });
+createPlayDock(dockEl, { actions });
 solo = createSoloPanel(views.solo, { groove });
-solo.setSilence(silenceAll);
-solo.setPlayGroove(() => actions.playGroove());
-const comp = createCompPanel(views.comp, { groove });
+solo.setActions({ play: () => actions.playGroove(), goToBar: (b) => actions.goToBar(b) });
+const comp = createCompPanel(views.comp, { groove, actions });
 tuner = createTunerView(views.tuner, { beforeStart: () => actions.stopAll() });
 const metronome = createMetronomeView(views.metro, { actions });
 installShortcuts({ actions, solo, comp, metronome });
@@ -95,6 +118,8 @@ function showTab() {
   if (tab !== 'tuner') tuner.stop();
 }
 store.subscribe((st, changed) => {
+  // vypnul jsi všechno, co hrálo → zastavit
+  if (isRunning('groove') && !somethingToPlay(st)) actions.stopAll();
   if (!changed.includes('tab')) return;
   showTab();
   window.scrollTo(0, 0);

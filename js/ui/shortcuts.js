@@ -49,7 +49,9 @@ export function installShortcuts({ actions, solo, comp, metronome }) {
     else if ((key === 'a' || key === 'A') && st.tab === 'comp') comp.cycleSazba(e.shiftKey ? -1 : 1);
     else if ((key === 'r' || key === 'R') && st.tab === 'comp') comp.cycleRhythm(e.shiftKey ? -1 : 1);
     else if (key === 'w' || key === 'W') store.set({ wikiOpen: !st.wikiOpen });
-    else if (key === 'f' || key === 'F') store.set({ freeze: !st.freeze });
+    else if (key === 'f' || key === 'F') actions.setLoop(st.loop.kind === 'bar' ? 'form' : 'bar');
+    else if (key === 'o' || key === 'O') actions.cycleLoop();
+    else if (key === 'k' || key === 'K') store.set({ band: !st.band });
     else if ((key === 'p' || key === 'P') && solo.isLickSelected()) solo.toggleLick();
     else if (key === 't' || key === 'T') (st.tab === 'metro' ? metronome.tap() : tapGroove());
     else if (['1', '2', '3', '4'].includes(key)) store.set({ tab: TABS[Number(key) - 1] });

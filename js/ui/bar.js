@@ -1,5 +1,5 @@
-// Horní lišta: záložky, přehrávání grooveboxu, tempo, zvuk, mix a klávesy (malé, servisní),
-// pod tím kolečko, tónina, groove a co právě hraje (takt, akord, další akord a odpočet „za 2“).
+// Horní lišta: záložky, zvuk, mix a klávesy (malé, servisní), pod tím kolečko, tónina, groove
+// a co právě hraje (takt, akord, další akord a odpočet „za 2“). Přehrávání a tempo: ui/play-dock.js.
 
 import { h, selectBox, setOptions } from './dom.js';
 import { T } from '../i18n/cs.js';
@@ -15,34 +15,7 @@ import { setBusLevel } from '../audio/engine.js';
 const FADERS = ['drums', 'chords', 'bass', 'lead'];
 const faderGain = (v) => v * v * 1.25;
 
-export function createBar(root, { nav, actions }) {
-  // ---------- přehrávání ----------
-  const playBtn = h('button', { type: 'button', class: 'bar-btn bar-play', onclick: () => actions.toggle() });
-  const check = (label, key) => {
-    const input = h('input', { type: 'checkbox', onchange: (e) => store.set({ [key]: e.target.checked }) });
-    return { input, el: h('label', { class: 'bar-check' }, input, label) };
-  };
-  const countIn = check(T.countIn.toLowerCase(), 'countIn');
-  const freeze = check(T.keyFreeze.toLowerCase(), 'freeze');
-  const transport = h('div', { class: 'bar-group bar-groove' },
-    playBtn,
-    h('button', { type: 'button', class: 'bar-btn', title: T.keyRewind, onclick: () => actions.rewind() }, '⏮'),
-    countIn.el,
-    freeze.el);
-
-  // ---------- tempo ----------
-  const nudge = (d) => store.set({ tempo: Math.max(40, Math.min(220, store.get().tempo + d)) });
-  const tempoOut = h('output', { class: 'bar-tempo-num' });
-  const tempoRange = h('input', {
-    type: 'range', min: 40, max: 220, step: 1, class: 'bar-range', 'aria-label': T.tempo,
-    oninput: (e) => store.set({ tempo: Number(e.target.value) }),
-  });
-  const tempo = h('div', { class: 'bar-group bar-groove' },
-    h('button', { type: 'button', class: 'bar-btn', 'aria-label': `${T.tempo} −1`, onclick: () => nudge(-1) }, '−'),
-    tempoOut, h('span', { class: 'bar-unit' }, 'bpm'),
-    h('button', { type: 'button', class: 'bar-btn', 'aria-label': `${T.tempo} +1`, onclick: () => nudge(1) }, '+'),
-    tempoRange);
-
+export function createBar(root, { nav }) {
   // ---------- zvuk, mix, klávesy ----------
   const soundSel = selectBox([['ep', T.soundEp], ['pad', T.soundPad]], store.get().chordSound, (v) => store.set({ chordSound: v }), { 'aria-label': T.sound, class: 'inline-select' });
   // vzorky × syntéza: kvůli srovnání a jako záloha
@@ -82,7 +55,7 @@ export function createBar(root, { nav, actions }) {
     h('button', { type: 'button', class: 'bar-step', 'aria-label': `${label}: další`, onclick: () => step(sel, 1) }, '›'));
   const progSel = selectBox(Object.entries(PROGRESSIONS).map(([id, p]) => [id, p.name]), store.get().progression, (id) => {
     const p = PROGRESSIONS[id];
-    store.set({ progression: id, groove: p.defaults?.groove ?? store.get().groove, tempo: p.defaults?.tempo ?? store.get().tempo, viewBar: 0, soloKey: null, freeze: false });
+    store.set({ progression: id, groove: p.defaults?.groove ?? store.get().groove, tempo: p.defaults?.tempo ?? store.get().tempo, viewBar: 0, soloKey: null, loop: { kind: 'form', at: 0 } });
   }, { 'aria-label': T.progression, class: 'bar-select' });
   const keySel = selectBox([], store.get().key, (v) => store.set({ key: Number(v) }), { 'aria-label': T.key, class: 'bar-select' });
   const grooveSel = selectBox([], store.get().groove, (v) => store.set({ groove: v }), { 'aria-label': T.groove, class: 'bar-select' });
@@ -100,8 +73,6 @@ export function createBar(root, { nav, actions }) {
       h('b', { class: 'bar-logo' }, T.appName),
       nav,
       h('div', { class: 'bar-right' },
-        transport,
-        tempo,
         soundLabel,
         mix,
         keys)),
@@ -118,13 +89,11 @@ export function createBar(root, { nav, actions }) {
   let count = 0; // odpočet před startem
 
   function drawStatus(bar, chord, next) {
-    const frozen = store.get().freeze;
     sBar.textContent = count ? `${T.countIn} ${count}` : `${T.bar.toLowerCase()} ${bar + 1}/${song.bars.length}`;
     sChord.textContent = `${chord.symbol} (${degreeLabel(chord.degree)})`;
-    if (frozen) sNext.textContent = `· ${T.frozen.toLowerCase()}`;
-    else if (next.symbol === chord.symbol) sNext.textContent = '';
+    if (next.symbol === chord.symbol) sNext.textContent = '';
     else sNext.textContent = `→ ${next.symbol}${soon ? ` ${T.laneIn(soon)}` : ''}`;
-    sNext.classList.toggle('is-soon', !!soon && !frozen);
+    sNext.classList.toggle('is-soon', !!soon);
   }
 
   function idle() {
@@ -146,20 +115,10 @@ export function createBar(root, { nav, actions }) {
     soundSel.value = st.chordSound;
     sourceSel.value = st.sound;
     soundLabel.hidden = st.tab === 'comp';
-    tempoOut.textContent = st.tempo;
-    tempoRange.value = st.tempo;
-    countIn.input.checked = st.countIn;
-    freeze.input.checked = st.freeze;
     FADERS.forEach((name, i) => {
       if (Number(sliders[i].value) !== st.mix[name]) sliders[i].value = st.mix[name];
       setBusLevel(name, faderGain(st.mix[name]));
     });
-  }
-
-  function drawPlay() {
-    const on = isRunning('groove');
-    playBtn.textContent = on ? `■ ${T.keyStop.toLowerCase()}` : `▶ ${T.keyPlay.toLowerCase()}`;
-    playBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
 
   store.subscribe((st, changed) => {
@@ -168,14 +127,11 @@ export function createBar(root, { nav, actions }) {
       if (!isRunning('groove')) idle();
     }
     if (changed.includes('viewBar') && !isRunning('groove')) idle();
-    if (changed.includes('freeze') && live) drawStatus(live.bar, live.chord, live.next);
-    if (changed.includes('freeze') && !live) idle();
     refresh();
   });
 
   onTransport((e) => {
     if (e.type === 'start' || e.type === 'stop') {
-      drawPlay();
       if (e.type === 'stop' && e.program === 'groove') idle();
       return;
     }
@@ -206,6 +162,5 @@ export function createBar(root, { nav, actions }) {
   });
 
   refresh();
-  drawPlay();
   idle();
 }

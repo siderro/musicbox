@@ -1,9 +1,8 @@
-// Přehrání licku. Když hraje groovebox, lick začne na příští první době v jeho tempu;
-// jinak se před ním odpočítá jeden takt kliknutím.
+// Přehrání licku od přesného času. Spouští ho groovebox ve chvíli, kdy kolečko dojde na místo
+// licku (programs/playback.js); vrací i stop(), aby šel lick ztlumit bez zastavení kapely.
 
-import { ensureAudio, getCtx } from '../audio/engine.js';
+import { getCtx } from '../audio/engine.js';
 import { pluck, warmUp } from '../audio/pluck.js';
-import { click } from '../audio/clicks.js';
 import { current } from '../audio/transport.js';
 import { store } from '../state/store.js';
 
@@ -14,23 +13,10 @@ function swingBeat(p) {
   return beat + (frac < 0.5 ? frac * (4 / 3) : 2 / 3 + (frac - 0.5) * (2 / 3));
 }
 
-// at: přesný čas začátku (lick přes konkrétní akord kolečka); jinak příští „jedna“ / odpočet.
-export function playLick(lick, resolved, startAt = null) {
-  const ctx = ensureAudio();
+export function playLick(lick, resolved, start) {
   const groove = current()?.id === 'groove' ? current() : null;
   const beatDur = 60 / store.get().tempo;
   warmUp(resolved.events.flatMap((e) => e.notes.map((n) => n.midi)));
-
-  let start;
-  if (groove && startAt != null) {
-    start = startAt;
-  } else if (groove) {
-    start = groove.nextDownbeat();
-  } else {
-    const t0 = ctx.currentTime + 0.1;
-    for (let i = 0; i < 4; i++) click(t0 + i * beatDur, i === 0 ? 2 : 1, 'click');
-    start = t0 + 4 * beatDur;
-  }
 
   const swing = lick.feel === 'shuffle' || (lick.feel !== 'straight' && groove?.stepsPerBeat === 3);
   const at = (beats) => start + (swing ? swingBeat(beats) : beats) * beatDur;
@@ -42,6 +28,7 @@ export function playLick(lick, resolved, startAt = null) {
     pending = null;
   };
   const byString = new Map();
+  const all = [];
 
   for (const ev of resolved.events) {
     if (ev.rest) {
@@ -79,6 +66,7 @@ export function playLick(lick, resolved, startAt = null) {
         byString.get(n.s)?.release(t, legato ? 0.004 : 0.012);
         const v = pluck(n.midi, t, { vel: legato ? 0.5 : 0.85, legato });
         byString.set(n.s, v);
+        all.push(v);
         return v;
       });
       let pitch = 0;
@@ -99,7 +87,17 @@ export function playLick(lick, resolved, startAt = null) {
   }
   flush();
 
-  return { start, beatDur, beats: resolved.beats, swing };
+  return {
+    start,
+    beatDur,
+    beats: resolved.beats,
+    swing,
+    end: at(resolved.beats),
+    // ztlumí všechny tóny licku (i ty naplánované do budoucna), kapela hraje dál
+    stop(when = getCtx().currentTime) {
+      all.forEach((v) => v.release(when, 0.03));
+    },
+  };
 }
 
 export const now = () => getCtx()?.currentTime ?? 0;

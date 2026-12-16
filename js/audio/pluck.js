@@ -86,6 +86,8 @@ export function pluck(midi, t, { vel = 0.8, bus = 'lead', legato = false } = {})
       lfo.stop(Math.max(from + 0.01, to));
     },
     release(at, tau = 0.04) {
+      // i tón naplánovaný do budoucna (ztlumení licku za chodu)
+      g.gain.cancelScheduledValues(at);
       g.gain.setTargetAtTime(0, at, tau);
     },
   };

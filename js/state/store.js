@@ -33,7 +33,10 @@ const DEFAULTS = {
   metro: { bpm: 80, meter: '4/4', subdiv: 1, accent: true, sound: 'click', groove: 'rock8' },
   // jen za běhu
   viewBar: 0,
-  freeze: false,
+  // přehrávání (pruh dole): hraje kapela, hraje lick, co se opakuje (form = celé kolečko, bar, chord, lick)
+  band: true,
+  lickOn: false,
+  loop: { kind: 'form', at: 0 },
 };
 
 function load() {
